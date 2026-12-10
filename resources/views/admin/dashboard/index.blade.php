@@ -61,7 +61,7 @@
 													<span class="income-icon style-3">
 													<svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns=		"http://www.w3.org/2000/svg">
 														<path d="M20.0734 0C15.6988 0 12.1485 3.54844 12.1485 7.92443C12.1485 9.14474 12.4477 10.2895 12.9391 11.3213L0.516482 23.7488C-0.172161 24.4374 -0.172161 25.5504 0.516482 26.239L1.76163 27.4841C2.09101 27.8152 2.53822 28 3.00678 28C3.47341 28 3.92084 27.8152 4.25193 27.4841L7.02037 24.7158L9.551 27.2516C9.88209 27.581 10.3292 27.7658 10.7962 27.7658C11.2648 27.7658 11.7119 27.5827 12.0413 27.2516L12.6649 26.6284C13.3535 25.9398 13.3535 24.8269 12.6649 24.1382L10.1306 21.6024L16.6763 15.0566C17.7118 15.5497 18.853 15.8489 20.0751 15.8489C24.453 15.8489 28 12.3004 28 7.92443C28 3.54844 24.4533 0 20.0734 0ZM20.0734 12.3269C17.6448 12.3269 15.6706 10.3509 15.6706 7.92443C15.6706 5.49796 17.6448 3.52197 20.0734 3.52197C22.502 3.52197 24.4761 5.49796 24.4761 7.92443C24.4761 10.3509 22.502 12.3269 20.0734 12.3269Z" fill="var(--primary)"/>
-													</svg>	
+													</svg>
 													</span>
 												</div>
 											</div>
@@ -167,7 +167,7 @@
 											</div>
 										</div>
 									</div>
-								</div>						
+								</div>
 							</div>
 						</div>
 						<div class="row">
@@ -213,13 +213,13 @@
 										<div class="tab-content">
 											<div class="tab-pane fade show active" id="month">
 												<div id="reservationChart" class="reservationChart"></div>
-											</div>	
+											</div>
 											<div class="tab-pane fade" id="weekly">
 												<div id="reservationChart1" class="reservationChart"></div>
-											</div>	
+											</div>
 											<div class="tab-pane fade" id="day">
 												<div id="reservationChart2" class="reservationChart"></div>
-											</div>	
+											</div>
 										</div>
 									</div>
 								</div>
@@ -227,7 +227,7 @@
 							<div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
 								<div class="card availability line">
 									<div class="card-header border-0">
-										<h3>Disponibilidade dos quartos</h3>	
+										<h3>Disponibilidade dos quartos</h3>
 									</div>
 									<div class="card-body pb-2">
 										<div id="pieChart1"></div>
@@ -245,7 +245,7 @@
 							<div class="col-xl-3 col-lg-6 col-md-6 col-sm-6">
 								<div class="card">
 									<div class="card-header border-0 pb-0">
-										<h3 class="mb-0">Visitantes</h3>	
+										<h3 class="mb-0">Visitantes</h3>
 									</div>
 									<div class="card-body pt-2 pb-2">
 										<h2 class="text">{{ $dashboardData['visitors'] ?? '—' }}</h2>
@@ -331,7 +331,7 @@
 									</div>
 									<div class="card-body">
 										<div class="row">
-											<div class="col-xl-4 col-sm-5"> 
+											<div class="col-xl-4 col-sm-5">
 												<div class="nav review-tab flex-column d-block nav-pills gap dz-scroll mb-3" id="Customerslist2">
 													<a href="#v-pills-bella" data-bs-toggle="pill" class="nav-link active show">
 														<div class="d-flex guest-list">
