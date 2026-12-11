@@ -34,10 +34,13 @@
                 </ul>
             </li>
             <li>
-                <a href="{{ route('admin.clients.index') }}">
-                    <i class="fa fa-users"></i>
-                    <span class="nav-text">Clientes</span>
+                <a class="has-arrow" href="javascript:void(0);" aria-expanded="false">
+                    <i class="flaticon-025-dashboard"></i>
+                    <span class="nav-text">Painel</span>
                 </a>
+                <ul aria-expanded="false">
+                    <li><a href="{{ route('admin.dashboard') }}">Painel</a></li>
+                </ul>
             </li>
         </ul>
 
