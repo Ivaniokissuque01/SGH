@@ -22,7 +22,7 @@
     <link href="{{ asset('assest/vendor/swiper/css/swiper-bundle.min.css') }}" rel="stylesheet">
     <link href="{{ asset('assest/css/style.css') }}" rel="stylesheet">
 </head>
-<body>
+<body class="@yield('body_class')">
     <div id="preloader">
         <div class="lds-ripple">
             <div></div>

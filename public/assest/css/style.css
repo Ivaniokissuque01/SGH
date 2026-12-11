@@ -30545,4 +30545,83 @@ html[dir="rtl"] [direction="rtl"][data-sidebar-style="compact"]:not([data-layout
     [data-theme-version="dark"] .footer .copyright p {
       color: #fff; }
 
+/* Fundo preto exclusivo do módulo de clientes */
+.client-theme,
+.client-theme #main-wrapper,
+.client-theme .content-body {
+  background: #000;
+  color: #fff;
+}
+
+.client-theme .content-body {
+  min-height: 100vh;
+}
+
+.client-theme .container-fluid {
+  background: #000;
+}
+
+.client-theme .card,
+.client-theme .card-header,
+.client-theme .card-body {
+  background-color: #111;
+  border-color: #2d2d2d;
+  color: #fff;
+}
+
+.client-theme .card-header {
+  border-bottom: 1px solid #2d2d2d;
+}
+
+.client-theme .card-title,
+.client-theme .form-label,
+.client-theme h1,
+.client-theme h2,
+.client-theme h3,
+.client-theme h4,
+.client-theme h5,
+.client-theme h6 {
+  color: #fff;
+}
+
+.client-theme .table {
+  --bs-table-bg: #111;
+  --bs-table-striped-bg: #1a1a1a;
+  --bs-table-striped-color: #fff;
+  color: #fff;
+  border-color: #333;
+}
+
+.client-theme .table th,
+.client-theme .table td {
+  color: #fff;
+  border-color: #333;
+}
+
+.client-theme .form-control {
+  background-color: #1a1a1a;
+  border-color: #444;
+  color: #fff;
+}
+
+.client-theme .form-control:focus {
+  background-color: #1a1a1a;
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.client-theme .nav-tabs {
+  border-bottom-color: #333;
+}
+
+.client-theme .nav-tabs .nav-link {
+  color: #bbb;
+}
+
+.client-theme .nav-tabs .nav-link.active {
+  background-color: #111;
+  border-color: #333 #333 #111;
+  color: #fff;
+}
+
 /*# sourceMappingURL=style.css.map */
