@@ -33,6 +33,12 @@
                     <li><a href="{{ route('admin.dashboard') }}">Painel</a></li>
                 </ul>
             </li>
+            <li>
+                <a href="{{ route('admin.clients.index') }}">
+                    <i class="fa fa-users"></i>
+                    <span class="nav-text">Clientes</span>
+                </a>
+            </li>
         </ul>
 
         <div class="copyright">

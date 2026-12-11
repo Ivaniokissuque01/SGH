@@ -21,8 +21,9 @@
     <link href="{{ asset('assest/vendor/datepicker/css/bootstrap-datepicker.min.css') }}" rel="stylesheet">
     <link href="{{ asset('assest/vendor/swiper/css/swiper-bundle.min.css') }}" rel="stylesheet">
     <link href="{{ asset('assest/css/style.css') }}" rel="stylesheet">
+    <link href="{{ asset('assest/css/theme-black.css') }}" rel="stylesheet">
 </head>
-<body class="@yield('body_class')">
+<body class="dark-theme @yield('body_class')">
     <div id="preloader">
         <div class="lds-ripple">
             <div></div>

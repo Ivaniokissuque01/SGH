@@ -1,0 +1,330 @@
+:root {
+  --primary: #ffd482;
+  --secondary: #202020;
+  --primary-hover: #f4b942;
+  --primary-dark: #c18a22;
+  --accent: #ffd482;
+  --accent-strong: #f4b942;
+  --surface: #1b1b1b;
+  --surface-soft: #242424;
+  --surface-hover: #2d2d2d;
+  --border-dark: #353535;
+  --text-main: #f5f5f2;
+  --text-muted: #aaaaa4;
+  --rgba-primary-1: rgba(255, 212, 130, 0.1);
+  --rgba-primary-2: rgba(255, 212, 130, 0.2);
+  --rgba-primary-3: rgba(255, 212, 130, 0.3);
+  --rgba-primary-4: rgba(255, 212, 130, 0.4);
+  --rgba-primary-5: rgba(255, 212, 130, 0.5);
+  --rgba-primary-6: rgba(255, 212, 130, 0.6);
+  --rgba-primary-7: rgba(255, 212, 130, 0.7);
+  --rgba-primary-8: rgba(255, 212, 130, 0.8);
+  --rgba-primary-9: rgba(255, 212, 130, 0.9);
+  --title: #f5f5f2;
+}
+
+body {
+  background: #111111;
+  color: var(--text-main);
+}
+
+#main-wrapper,
+.content-body {
+  background: #111111;
+}
+
+.nav-header {
+  background: #171717;
+  border-bottom: 1px solid var(--border-dark);
+}
+
+.deznav,
+.deznav {
+  background: #171717;
+  box-shadow: 8px 0 24px rgba(0, 0, 0, 0.32);
+}
+
+.deznav .header-bx,
+.deznav .header-profile2 {
+  background: #1d1d1d;
+  border-color: var(--border-dark);
+}
+
+.deznav .header-content h2,
+.deznav .header-content span,
+.deznav .nav-text,
+.deznav .copyright,
+.deznav .copyright h6,
+.deznav .copyright p {
+  color: #ffffff;
+}
+
+.deznav .metismenu > li > a i,
+.deznav .metismenu ul a {
+  color: #c9c9c4;
+}
+
+.deznav .metismenu > li > a:hover,
+.deznav .metismenu > li > a:active,
+.deznav .metismenu > li.mm-active > a {
+  background: rgba(255, 212, 130, 0.12);
+  color: var(--accent);
+  border-left: 3px solid var(--accent);
+}
+
+.deznav .metismenu > li.mm-active > a i {
+  color: var(--accent);
+}
+
+.header,
+.header-right {
+  background: #171717;
+  border-bottom: 1px solid var(--border-dark);
+}
+
+.header-left,
+.header-right,
+.header-content h1,
+.header-content h2,
+.header-content h3,
+.header-content h4,
+.header-content h5,
+.header-content h6 {
+  color: var(--text-main);
+}
+
+.btn-primary,
+.btn-primary:active,
+.btn-primary.active,
+.show > .btn-primary.dropdown-toggle {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #171717;
+  box-shadow: 0 6px 16px rgba(255, 212, 130, 0.12);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+  color: #111111;
+  box-shadow: 0 8px 22px rgba(255, 212, 130, 0.18);
+}
+
+.btn-outline-primary {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #111111;
+}
+
+.bg-primary,
+.badge-primary,
+.table-primary,
+.progress-bar.bg-primary {
+  background-color: var(--accent);
+}
+
+.text-primary {
+  color: var(--accent);
+}
+
+.badge-success,
+.badge-info,
+.badge-warning {
+  background: rgba(255, 212, 130, 0.14);
+  color: var(--accent);
+  border: 1px solid rgba(255, 212, 130, 0.22);
+}
+
+.form-control,
+.form-select {
+  background: #202020;
+  border-color: #3a3a3a;
+  color: var(--text-main);
+  border-radius: 8px;
+}
+
+.form-control::placeholder,
+.form-select::placeholder {
+  color: #858580;
+}
+
+.form-control:focus,
+.form-select:focus {
+  background: #252525;
+  border-color: var(--accent);
+  color: var(--text-main);
+  box-shadow: 0 0 0 0.2rem rgba(255, 212, 130, 0.12);
+}
+
+.nav-tabs .nav-link.active,
+.nav-tabs .nav-item.show .nav-link {
+  background: transparent;
+  color: var(--accent);
+  border-color: transparent transparent var(--accent-strong);
+  border-bottom-width: 3px;
+  font-weight: 600;
+}
+
+.nav-tabs .nav-link {
+  color: var(--text-muted);
+}
+
+.table thead th {
+  background: #242424;
+  color: var(--accent);
+  border-color: var(--border-dark);
+}
+
+.table,
+.table tbody,
+.table tbody td,
+.table tbody th,
+.table tfoot td {
+  background: var(--surface);
+  color: var(--text-main);
+  border-color: var(--border-dark);
+}
+
+.table-hover tbody tr:hover {
+  background: rgba(255, 212, 130, 0.08);
+  color: var(--text-main);
+}
+
+.pagination .page-item.active .page-link {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #111111;
+}
+
+.page-link {
+  background: var(--surface);
+  border-color: var(--border-dark);
+  color: var(--text-main);
+}
+
+.dropdown-menu {
+  background: #202020;
+  border: 1px solid var(--border-dark);
+  color: var(--text-main);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
+}
+
+.dropdown-item {
+  color: #ddddda;
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+  background: var(--surface-hover);
+  color: var(--accent);
+}
+
+.icon-box,
+.icon-box-primary {
+  background: #242424;
+  color: var(--accent);
+}
+
+.popular-rooms::after {
+  background: linear-gradient(to top, rgba(17, 17, 17, 0.92), rgba(17, 17, 17, 0.05));
+}
+
+.breadcrumb-item.active,
+.breadcrumb-item a,
+.headaer-title h1 {
+  color: var(--text-main);
+}
+
+.heart::before,
+.heart::after {
+  background: var(--accent);
+}
+
+.dark-theme h1,
+.dark-theme h2,
+.dark-theme h3,
+.dark-theme h4,
+.dark-theme h5,
+.dark-theme h6,
+.dark-theme p,
+.dark-theme span,
+.dark-theme label,
+.dark-theme th,
+.dark-theme td,
+.dark-theme li {
+  color: inherit;
+}
+
+.dark-theme .card,
+.dark-theme .card-body,
+.dark-theme .card-header,
+.dark-theme .card-footer,
+.dark-theme .list-group-item {
+  background-color: var(--surface);
+  border-color: var(--border-dark);
+  color: var(--text-main);
+}
+
+.dark-theme .card-header,
+.dark-theme .card-footer {
+  background-color: var(--surface-soft);
+}
+
+.dark-theme .card .text-success,
+.dark-theme .text-success {
+  color: #63d68b;
+}
+
+.dark-theme .card .text-danger,
+.dark-theme .text-danger {
+  color: #ff7777;
+}
+
+.dark-theme .card .text-warning,
+.dark-theme .text-warning {
+  color: #ffd482;
+}
+
+.dark-theme .card .text-info,
+.dark-theme .text-info {
+  color: #70cfff;
+}
+
+.dark-theme .text-black,
+.dark-theme .text-dark {
+  color: var(--text-main);
+}
+
+.dark-theme .text-muted,
+.dark-theme .fs-14,
+.dark-theme .fs-12,
+.dark-theme .font-w400 {
+  color: var(--text-muted);
+}
+
+.dark-theme .alert {
+  border-radius: 10px;
+  border: 1px solid var(--border-dark);
+  background: var(--surface-soft);
+  color: var(--text-main);
+}
+
+.dark-theme .alert-success {
+  border-color: rgba(255, 212, 130, 0.28);
+  color: var(--accent);
+}
+
+.dark-theme .modal-content,
+.dark-theme .chatbox {
+  background: var(--surface);
+  border-color: var(--border-dark);
+  color: var(--text-main);
+}
+
