@@ -52,6 +52,11 @@ test('a client can be updated', function () {
         'email' => 'old@example.com',
     ]);
 
+    $this->get(route('admin.clients.edit', $client))
+        ->assertOk()
+        ->assertSee('Nome antigo')
+        ->assertSee('old@example.com');
+
     $this->put(route('admin.clients.update', $client), [
         'name' => 'Nome novo',
         'email' => 'new@example.com',

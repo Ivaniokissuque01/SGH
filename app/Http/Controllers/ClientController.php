@@ -15,7 +15,7 @@ class ClientController extends Controller
      */
     public function index(): View
     {
-        return view('admin.clients.index', [
+        return view('admin.clients.list.index', [
             'clients' => Client::latest()->get(),
             'activeClients' => Client::where('status', 'active')->latest()->get(),
             'inactiveClients' => Client::where('status', 'inactive')->latest()->get(),
@@ -27,7 +27,7 @@ class ClientController extends Controller
      */
     public function create(): View
     {
-        return view('admin.clients.create');
+        return view('admin.clients.create.index');
     }
 
     /**
@@ -54,7 +54,7 @@ class ClientController extends Controller
      */
     public function edit(Client $client): View
     {
-        return view('admin.clients.edit', compact('client'));
+        return view('admin.clients.edit.index', compact('client'));
     }
 
     /**

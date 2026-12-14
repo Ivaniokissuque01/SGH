@@ -33,6 +33,16 @@
                     <li><a href="{{ route('admin.dashboard') }}">Painel</a></li>
                 </ul>
             </li>
+            <li class="{{ request()->routeIs('admin.clients.*') ? 'mm-active' : '' }}">
+                <a class="has-arrow" href="javascript:void(0);" aria-expanded="{{ request()->routeIs('admin.clients.*') ? 'true' : 'false' }}">
+                    <i class="flaticon-381-user-7"></i>
+                    <span class="nav-text">Clientes</span>
+                </a>
+                <ul aria-expanded="{{ request()->routeIs('admin.clients.*') ? 'true' : 'false' }}">
+                    <li class="{{ request()->routeIs('admin.clients.index', 'admin.clients.edit') ? 'mm-active' : '' }}"><a href="{{ route('admin.clients.index') }}">Listar Clientes</a></li>
+                    <li class="{{ request()->routeIs('admin.clients.create') ? 'mm-active' : '' }}"><a href="{{ route('admin.clients.create') }}">Cadastrar Cliente</a></li>
+                </ul>
+            </li>
             <li>
                 <a class="has-arrow" href="javascript:void(0);" aria-expanded="false">
                     <i class="flaticon-025-dashboard"></i>
