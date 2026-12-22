@@ -3,9 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Client;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ClientController extends Controller
@@ -13,13 +17,67 @@ class ClientController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
+        $search = $request->query('search');
+        $search = is_string($search) ? trim($search) : '';
+
         return view('admin.clients.list.index', [
-            'clients' => Client::latest()->get(),
-            'activeClients' => Client::where('status', 'active')->latest()->get(),
-            'inactiveClients' => Client::where('status', 'inactive')->latest()->get(),
+            'clients' => Client::query()
+                ->when($search !== '', function (Builder $query) use ($search): void {
+                    $query->where('client_code', 'like', "%{$search}%");
+                })
+                ->latest()
+                ->paginate(10)
+                ->withQueryString(),
+            'search' => $search,
         ]);
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(Client $client): View
+    {
+        return view('admin.clients.details.index', compact('client'));
+    }
+
+    /**
+     * Download a report of clients registered within the selected date range.
+     */
+    public function report(Request $request): Response
+    {
+        $validated = $request->validate([
+            'start_date' => ['nullable', 'date_format:Y-m-d'],
+            'end_date' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+
+        $startDate = $validated['start_date'] ?? null;
+        $endDate = $validated['end_date'] ?? null;
+
+        if ($startDate !== null && $endDate !== null && $endDate < $startDate) {
+            throw ValidationException::withMessages([
+                'end_date' => 'A data final deve ser igual ou posterior à data inicial.',
+            ]);
+        }
+
+        $clients = Client::query()
+            ->when($startDate !== null, function (Builder $query) use ($startDate): void {
+                $query->whereDate('created_at', '>=', $startDate);
+            })
+            ->when($endDate !== null, function (Builder $query) use ($endDate): void {
+                $query->whereDate('created_at', '<=', $endDate);
+            })
+            ->latest()
+            ->get();
+
+        return Pdf::loadView('admin.clients.report.index', [
+            'clients' => $clients,
+            'startDate' => $startDate,
+            'endDate' => $endDate,
+        ])
+            ->setPaper('a4', 'landscape')
+            ->download('relatorio-clientes.pdf');
     }
 
     /**
