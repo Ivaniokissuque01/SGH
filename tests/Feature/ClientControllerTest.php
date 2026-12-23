@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Client;
+use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Barryvdh\DomPDF\PDF as DomPdfDocument;
 use Illuminate\Database\QueryException;
@@ -11,7 +12,9 @@ use Illuminate\Support\Facades\Schema;
 
 uses(RefreshDatabase::class);
 
-test('the client index renders the guest-style client table', function () {
+test('the client index renders the client table for an authenticated user', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
     $activeClient = Client::factory()->create([
         'status' => 'active',
         'name' => 'Cliente Ativo',
@@ -40,6 +43,8 @@ test('the client index renders the guest-style client table', function () {
 });
 
 test('the client index searches and paginates matching clients', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
     $searchableClient = Client::factory()->create([
         'name' => 'Cliente pesquisável',
         'email' => 'busca@example.com',
@@ -84,6 +89,8 @@ test('the client index searches and paginates matching clients', function () {
 });
 
 test('a client can be viewed in detail', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
     $client = Client::factory()->create([
         'name' => 'Maria Silva',
         'email' => 'maria@example.com',
@@ -98,6 +105,8 @@ test('a client can be viewed in detail', function () {
 });
 
 test('a client can be created', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
     $this->get(route('admin.clients.create'))
         ->assertOk()
         ->assertSee('Data de registo')
@@ -184,6 +193,8 @@ test('duplicate client-code migration preserves the existing column and codes', 
 });
 
 test('client report downloads a PDF filtered by registration date', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
     $clientInRange = Client::factory()->create([
         'created_at' => Carbon::parse('2026-10-12 09:00:00'),
     ]);
@@ -225,6 +236,8 @@ test('client report downloads a PDF filtered by registration date', function () 
 });
 
 test('client report generates a valid PDF response', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
     Client::factory()->create();
 
     $response = $this->get(route('admin.clients.report'))
@@ -235,6 +248,8 @@ test('client report generates a valid PDF response', function () {
 });
 
 test('client report rejects a reversed registration date range', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
     $this->from(route('admin.clients.index'))
         ->followingRedirects()
         ->get(route('admin.clients.report', [
@@ -246,6 +261,8 @@ test('client report rejects a reversed registration date range', function () {
 });
 
 test('client report rejects registration dates that do not match the requested format', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
     $this->from(route('admin.clients.index'))
         ->followingRedirects()
         ->get(route('admin.clients.report', [
@@ -282,6 +299,8 @@ test('client PDF report includes the required client fields', function () {
 });
 
 test('client creation rejects missing required fields', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
     $this->from(route('admin.clients.create'))
         ->post(route('admin.clients.store'), [])
         ->assertRedirect(route('admin.clients.create'))
@@ -291,6 +310,8 @@ test('client creation rejects missing required fields', function () {
 });
 
 test('a client can be updated', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
     $client = Client::factory()->create([
         'name' => 'Nome antigo',
         'email' => 'old@example.com',
@@ -331,6 +352,8 @@ test('a client can be updated', function () {
 });
 
 test('a client can be deleted', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
     $client = Client::factory()->create();
 
     $this->delete(route('admin.clients.destroy', $client))

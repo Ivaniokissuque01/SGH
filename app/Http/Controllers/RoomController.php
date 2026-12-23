@@ -45,7 +45,7 @@ class RoomController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('admin.quartos.lista.index', [
+        return view('admin.room.lista.index', [
             'rooms' => $rooms,
             'search' => $search,
             'roomTypes' => Room::query()->distinct()->orderBy('room_type')->pluck('room_type'),
@@ -60,7 +60,7 @@ class RoomController extends Controller
      */
     public function create(): View
     {
-        return view('admin.quartos.create.create', [
+        return view('admin.room.create.create', [
             'statuses' => Room::STATUSES,
         ]);
     }
@@ -95,7 +95,7 @@ class RoomController extends Controller
      */
     public function show(Room $room): View
     {
-        return view('admin.quartos.details.show', [
+        return view('admin.room.details.show', [
             'room' => $room,
             'statusBadgeStyles' => $this->statusBadgeStyles(),
         ]);
@@ -106,7 +106,7 @@ class RoomController extends Controller
      */
     public function edit(Room $room): View
     {
-        return view('admin.quartos.editar.edit', [
+        return view('admin.room.editar.edit', [
             'room' => $room,
             'statuses' => Room::STATUSES,
         ]);
@@ -211,7 +211,7 @@ class RoomController extends Controller
             ->orderBy('room_number')
             ->get();
 
-        return Pdf::loadView('admin.quartos.report.index', [
+        return Pdf::loadView('admin.room.report.index', [
             'rooms' => $rooms,
             'filters' => $validated,
             'generatedAt' => now(),

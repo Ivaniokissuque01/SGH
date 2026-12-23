@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Room;
+use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Barryvdh\DomPDF\PDF as DomPdfDocument;
 use Illuminate\Database\QueryException;
@@ -13,6 +14,8 @@ use Illuminate\Support\Facades\Storage;
 uses(RefreshDatabase::class);
 
 test('the room grid shows a friendly message when no rooms exist', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
     $this->get(route('admin.rooms.index'))
         ->assertOk()
         ->assertSee('Ainda não existem quartos registados.')
@@ -21,6 +24,8 @@ test('the room grid shows a friendly message when no rooms exist', function () {
 });
 
 test('a newly registered room receives a code and available status', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
     $this->get(route('admin.rooms.create'))
         ->assertOk()
         ->assertSee('Data de registo')
@@ -83,6 +88,8 @@ test('the database enforces unique room codes and room numbers', function () {
 });
 
 test('every room appears in the grid with its details, status and default image', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
     $room = Room::factory()->create([
         'room_number' => '204',
         'room_type' => 'Suite',
@@ -113,6 +120,8 @@ test('every room appears in the grid with its details, status and default image'
 });
 
 test('rooms can be searched by full or partial code and room number and filtered by type and status', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
     $matchingRoom = Room::factory()->create([
         'room_number' => '120',
         'room_type' => 'Suite',
@@ -151,6 +160,8 @@ test('rooms can be searched by full or partial code and room number and filtered
 });
 
 test('rooms can be paginated while unfiltered listings include every status', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
     Room::factory()->create([
         'room_number' => 'inactive-room',
         'status' => Room::STATUS_INACTIVE,
@@ -172,6 +183,8 @@ test('rooms can be paginated while unfiltered listings include every status', fu
 });
 
 test('room images are stored on the public disk and invalid uploads are rejected', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
     Storage::fake('public');
 
     $this->post(route('admin.rooms.store'), [
@@ -204,6 +217,8 @@ test('room images are stored on the public disk and invalid uploads are rejected
 });
 
 test('a room details page displays its complete information and image fallback', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
     $room = Room::factory()->create([
         'room_number' => '502',
         'room_type' => 'Deluxe',
@@ -227,6 +242,8 @@ test('a room details page displays its complete information and image fallback',
 });
 
 test('editing a room preserves its code and registration timestamp', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
     $room = Room::factory()->create([
         'created_at' => Carbon::parse('2026-10-12 09:00:00'),
     ]);
@@ -258,6 +275,8 @@ test('editing a room preserves its code and registration timestamp', function ()
 });
 
 test('room status can be changed through its dedicated route', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
     $room = Room::factory()->create();
 
     $this->patch(route('admin.rooms.status', $room), [
@@ -270,6 +289,8 @@ test('room status can be changed through its dedicated route', function () {
 });
 
 test('deactivating a room keeps its database record', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
     $room = Room::factory()->create();
 
     $this->patch(route('admin.rooms.deactivate', $room))
@@ -281,6 +302,8 @@ test('deactivating a room keeps its database record', function () {
 });
 
 test('room registration validates required fields and unique room numbers', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
     $this->from(route('admin.rooms.create'))
         ->post(route('admin.rooms.store'), [])
         ->assertRedirect(route('admin.rooms.create'))
@@ -308,6 +331,8 @@ test('room registration validates required fields and unique room numbers', func
 });
 
 test('room reports download valid PDFs with all room data when unfiltered', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
     $room = Room::factory()->create([
         'room_number' => '701',
         'room_type' => 'Suite',
@@ -323,7 +348,7 @@ test('room reports download valid PDFs with all room data when unfiltered', func
 
     expect(substr($response->getContent(), 0, 5))->toBe('%PDF-');
 
-    $this->view('admin.quartos.report.index', [
+    $this->view('admin.room.report.index', [
         'rooms' => collect([$room]),
         'filters' => [],
         'generatedAt' => now(),
@@ -340,6 +365,8 @@ test('room reports download valid PDFs with all room data when unfiltered', func
 });
 
 test('room report filters by type, status and registration date', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
     $matchingRoom = Room::factory()->create([
         'room_type' => 'Suite',
         'status' => Room::STATUS_AVAILABLE,
@@ -364,7 +391,7 @@ test('room report filters by type, status and registration date', function () {
         ->andReturn(response('PDF', 200, ['Content-Type' => 'application/pdf']));
     Pdf::shouldReceive('loadView')
         ->once()
-        ->with('admin.quartos.report.index', Mockery::on(function (array $data) use ($matchingRoom): bool {
+        ->with('admin.room.report.index', Mockery::on(function (array $data) use ($matchingRoom): bool {
             return $data['rooms']->modelKeys() === [$matchingRoom->id]
                 && $data['filters']['room_type'] === 'Suite'
                 && $data['filters']['status'] === Room::STATUS_AVAILABLE
