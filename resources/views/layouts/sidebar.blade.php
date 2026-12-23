@@ -54,19 +54,13 @@
                 </ul>
             </li>
             <li>
-                <a class="has-arrow" href="javascript:void(0);" aria-expanded="false">
-                    <i class="flaticon-025-dashboard"></i>
-                    <span class="nav-text">Painel</span>
-                </a>
-                <ul aria-expanded="false">
-                    <li><a href="{{ route('admin.dashboard') }}">Painel</a></li>
-                </ul>
+
             </li>
         </ul>
 
         <div class="copyright">
             <h6>Painel de Gestão Hoteleira <span class="fs-14 font-w400">© 2022 Todos os direitos reservados</span></h6>
-            <p class="fs-12 mb-4">Feito com <span class="heart"></span> por DexignLab</p>
+            <p class="fs-12 mb-4">Feito com <span class="heart"></span> por IvanioKissuque</p>
         </div>
     </div>
 </div>
