@@ -39,8 +39,18 @@
                     <span class="nav-text">Clientes</span>
                 </a>
                 <ul aria-expanded="{{ request()->routeIs('admin.clients.*') ? 'true' : 'false' }}">
-                    <li class="{{ request()->routeIs('admin.clients.index', 'admin.clients.edit') ? 'mm-active' : '' }}"><a href="{{ route('admin.clients.index') }}">Listar Clientes</a></li>
-                    <li class="{{ request()->routeIs('admin.clients.create') ? 'mm-active' : '' }}"><a href="{{ route('admin.clients.create') }}">Cadastrar Cliente</a></li>
+                    <li class="{{ request()->routeIs('admin.clients.index') ? 'mm-active' : '' }}"><a href="{{ route('admin.clients.index') }}">Listar clientes</a></li>
+                    <li class="{{ request()->routeIs('admin.clients.create') ? 'mm-active' : '' }}"><a href="{{ route('admin.clients.create') }}">Cadastrar cliente</a></li>
+                </ul>
+            </li>
+            <li class="{{ request()->routeIs('admin.rooms.*') ? 'mm-active' : '' }}">
+                <a class="has-arrow" href="javascript:void(0);" aria-expanded="{{ request()->routeIs('admin.rooms.*') ? 'true' : 'false' }}">
+                    <i class="flaticon-381-home"></i>
+                    <span class="nav-text">Quartos</span>
+                </a>
+                <ul aria-expanded="{{ request()->routeIs('admin.rooms.*') ? 'true' : 'false' }}">
+                    <li class="{{ request()->routeIs('admin.rooms.index') ? 'mm-active' : '' }}"><a href="{{ route('admin.rooms.index') }}">Listar quartos</a></li>
+                    <li class="{{ request()->routeIs('admin.rooms.create') ? 'mm-active' : '' }}"><a href="{{ route('admin.rooms.create') }}">Cadastrar quarto</a></li>
                 </ul>
             </li>
             <li>

@@ -37,6 +37,10 @@
                         @enderror
                     </div>
                     <div class="col-md-6 mb-3">
+                        <label for="created_at" class="form-label">Data de registo</label>
+                        <input type="text" id="created_at" value="{{ $client->created_at->format('d/m/Y') }}" class="form-control" readonly>
+                    </div>
+                    <div class="col-md-6 mb-3">
                         <label for="status" class="form-label">Estado</label>
                         <select id="status" name="status" class="form-control @error('status') is-invalid @enderror" required>
                             <option value="active" @selected(old('status', $client->status) === 'active')>Ativo</option>
