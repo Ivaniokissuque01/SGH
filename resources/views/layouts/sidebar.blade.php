@@ -51,6 +51,90 @@
                 </ul>
             </li>
 
+            {{-- Clientes --}}
+            <li class="{{ request()->routeIs('admin.clients.*') ? 'mm-active' : '' }}">
+                <a class="has-arrow" href="javascript:void(0);"
+                    aria-expanded="{{ request()->routeIs('admin.clients.*') ? 'true' : 'false' }}">
+                    <i class="flaticon-381-user"></i>
+                    <span class="nav-text">Clientes</span>
+                </a>
+                <ul aria-expanded="{{ request()->routeIs('admin.clients.*') ? 'true' : 'false' }}">
+                    <li class="{{ request()->routeIs('admin.clients.index') ? 'mm-active' : '' }}">
+                        <a href="{{ route('admin.clients.index') }}">Listar clientes</a>
+                    </li>
+                    <li class="{{ request()->routeIs('admin.clients.create') ? 'mm-active' : '' }}">
+                        <a href="{{ route('admin.clients.create') }}">Cadastrar cliente</a>
+                    </li>
+                </ul>
+            </li>
+
+            {{-- Quartos --}}
+            <li class="{{ request()->routeIs('admin.rooms.*') ? 'mm-active' : '' }}">
+                <a class="has-arrow" href="javascript:void(0);"
+                    aria-expanded="{{ request()->routeIs('admin.rooms.*') ? 'true' : 'false' }}">
+                    <i class="flaticon-381-home"></i>
+                    <span class="nav-text">Quartos</span>
+                </a>
+                <ul aria-expanded="{{ request()->routeIs('admin.rooms.*') ? 'true' : 'false' }}">
+                    <li class="{{ request()->routeIs('admin.rooms.index') ? 'mm-active' : '' }}">
+                        <a href="{{ route('admin.rooms.index') }}">Listar quartos</a>
+                    </li>
+                    <li class="{{ request()->routeIs('admin.rooms.create') ? 'mm-active' : '' }}">
+                        <a href="{{ route('admin.rooms.create') }}">Cadastrar quarto</a>
+                    </li>
+                </ul>
+            </li>
+
+            {{-- Perfis --}}
+            <li class="{{ request()->routeIs('admin.profiles.*') ? 'mm-active' : '' }}">
+                <a class="has-arrow" href="javascript:void(0);"
+                    aria-expanded="{{ request()->routeIs('admin.profiles.*') ? 'true' : 'false' }}">
+                    <i class="flaticon-381-user-7"></i>
+                    <span class="nav-text">Perfis</span>
+                </a>
+                <ul aria-expanded="{{ request()->routeIs('admin.profiles.*') ? 'true' : 'false' }}">
+                    <li class="{{ request()->routeIs('admin.profiles.index') ? 'mm-active' : '' }}">
+                        <a href="{{ route('admin.profiles.index') }}">Listar perfis</a>
+                    </li>
+                    <li class="{{ request()->routeIs('admin.profiles.create') ? 'mm-active' : '' }}">
+                        <a href="{{ route('admin.profiles.create') }}">Cadastrar perfil</a>
+                    </li>
+                </ul>
+            </li>
+
+            {{-- Métodos de pagamento --}}
+            <li class="{{ request()->routeIs('admin.payment-methods.*') ? 'mm-active' : '' }}">
+                <a class="has-arrow" href="javascript:void(0);"
+                    aria-expanded="{{ request()->routeIs('admin.payment-methods.*') ? 'true' : 'false' }}">
+                    <i class="flaticon-381-credit-card"></i>
+                    <span class="nav-text">Métodos de pagamento</span>
+                </a>
+                <ul aria-expanded="{{ request()->routeIs('admin.payment-methods.*') ? 'true' : 'false' }}">
+                    <li class="{{ request()->routeIs('admin.payment-methods.index') ? 'mm-active' : '' }}">
+                        <a href="{{ route('admin.payment-methods.index') }}">Listar métodos</a>
+                    </li>
+                    <li class="{{ request()->routeIs('admin.payment-methods.create') ? 'mm-active' : '' }}">
+                        <a href="{{ route('admin.payment-methods.create') }}">Cadastrar método</a>
+                    </li>
+                </ul>
+            </li>
+
+            {{-- Hóspedes --}}
+            <li class="{{ request()->routeIs('admin.guests.*') ? 'mm-active' : '' }}">
+                <a class="has-arrow" href="javascript:void(0);"
+                    aria-expanded="{{ request()->routeIs('admin.guests.*') ? 'true' : 'false' }}">
+                    <i class="flaticon-381-user-7"></i>
+                    <span class="nav-text">Hóspedes</span>
+                </a>
+                <ul aria-expanded="{{ request()->routeIs('admin.guests.*') ? 'true' : 'false' }}">
+                    <li class="{{ request()->routeIs('admin.guests.index') ? 'mm-active' : '' }}">
+                        <a href="{{ route('admin.guests.index') }}">Listar hóspedes</a>
+                    </li>
+                    <li class="{{ request()->routeIs('admin.guests.create') ? 'mm-active' : '' }}">
+                        <a href="{{ route('admin.guests.create') }}">Cadastrar hóspede</a>
+                    </li>
+                </ul>
+            </li>
 
             {{-- Funcionários --}}
             <li class="{{ request()->routeIs('admin.employees.*') ? 'mm-active' : '' }}">
@@ -85,20 +169,20 @@
                     aria-expanded="{{ request()->routeIs('admin.room-types.*') ? 'true' : 'false' }}">
 
                     <i class="flaticon-381-home"></i>
-                    <span class="nav-text">Tipos de quarto</span>
+                    <span class="nav-text">Tipos de Quarto</span>
                 </a>
 
                 <ul aria-expanded="{{ request()->routeIs('admin.room-types.*') ? 'true' : 'false' }}">
 
                     <li class="{{ request()->routeIs('admin.room-types.index') ? 'mm-active' : '' }}">
                         <a href="{{ route('admin.room-types.index') }}">
-                            Listar tipos
+                            Listar tipos de quarto
                         </a>
                     </li>
 
                     <li class="{{ request()->routeIs('admin.room-types.create') ? 'mm-active' : '' }}">
                         <a href="{{ route('admin.room-types.create') }}">
-                            Cadastrar tipo
+                            Cadastrar tipo de quarto
                         </a>
                     </li>
 

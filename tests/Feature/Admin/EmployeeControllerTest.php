@@ -1,12 +1,15 @@
 <?php
 
 use App\Models\Employee;
+use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
 it('creates an employee with the validated attributes', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
     $response = $this->post(route('admin.employees.store'), [
         'name' => 'Ana Silva',
         'phone' => '923000111',
@@ -22,6 +25,8 @@ it('creates an employee with the validated attributes', function () {
 });
 
 it('generates the report for the selected admission date range', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
     $beforeRange = Employee::create([
         'name' => 'Antes',
         'phone' => '923000111',
@@ -83,6 +88,8 @@ it('generates the report for the selected admission date range', function () {
 });
 
 it('rejects a report end date before its start date', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
     $response = $this->get(route('admin.employees.report', [
         'start_date' => '2025-01-20',
         'end_date' => '2025-01-10',
@@ -92,6 +99,8 @@ it('rejects a report end date before its start date', function () {
 });
 
 it('renders a PDF report when only an end date is provided', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
     $response = $this->get(route('admin.employees.report', [
         'end_date' => '2025-01-30',
     ]));
