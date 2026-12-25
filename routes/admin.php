@@ -1,14 +1,10 @@
 <?php
 
-use App\Http\Controllers\Admin\GuestController;
-use App\Http\Controllers\Admin\PaymentMethodController;
-use App\Http\Controllers\Admin\ProfileController;
-use App\Http\Controllers\Admin\RoomTypeController;
-use App\Http\Controllers\ClientController;
-use App\Http\Controllers\RoomController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\RoomTypeController;
 
 Route::view('/dashboard', 'admin.dashboard.index')->name('dashboard');
+<<<<<<< HEAD
 Route::get('clients/report', [ClientController::class, 'report'])->name('clients.report');
 Route::resource('clients', ClientController::class);
 Route::get('rooms/report', [RoomController::class, 'report'])->name('rooms.report');
@@ -33,3 +29,5 @@ Route::resource('payment-methods', PaymentMethodController::class)
 
 Route::get('guests/report', [GuestController::class, 'report'])->name('guests.report');
 Route::resource('guests', GuestController::class);
+=======
+>>>>>>> 890958cc78ad9d409b7790dee5ab1a2cffe49b09
