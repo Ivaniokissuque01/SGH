@@ -20,9 +20,27 @@
                             @error('room_number')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label for="room_type" class="form-label">Tipo de quarto</label>
-                            <input id="room_type" name="room_type" value="{{ old('room_type', $room->room_type) }}" class="form-control @error('room_type') is-invalid @enderror" required>
-                            @error('room_type')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            <label for="room_type_id" class="form-label">Tipo de quarto</label>
+                            <select
+                                id="room_type_id"
+                                name="room_type_id"
+                                class="form-control @error('room_type_id') is-invalid @enderror"
+                                data-room-type-select
+                                required
+                            >
+                                <option value="">Seleccione um tipo de quarto</option>
+                                @foreach ($roomTypes as $roomType)
+                                    <option
+                                        value="{{ $roomType->id }}"
+                                        data-price="{{ $roomType->price_per_night }}"
+                                        data-capacity="{{ $roomType->capacity }}"
+                                        @selected((string) old('room_type_id', $room->room_type_id) === (string) $roomType->id)
+                                    >
+                                        {{ $roomType->name }}{{ ! $roomType->status ? ' (Inactivo)' : '' }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('room_type_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="col-md-4 mb-3">
                             <label for="floor" class="form-label">Piso</label>
@@ -31,13 +49,11 @@
                         </div>
                         <div class="col-md-4 mb-3">
                             <label for="capacity" class="form-label">Capacidade (hóspedes)</label>
-                            <input id="capacity" type="number" min="1" max="255" name="capacity" value="{{ old('capacity', $room->capacity) }}" class="form-control @error('capacity') is-invalid @enderror" required>
-                            @error('capacity')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            <input id="capacity" type="number" class="form-control" data-room-type-capacity readonly>
                         </div>
                         <div class="col-md-4 mb-3">
                             <label for="price_per_night" class="form-label">Preço por noite (Kz)</label>
-                            <input id="price_per_night" type="number" min="0" step="0.01" name="price_per_night" value="{{ old('price_per_night', $room->price_per_night) }}" class="form-control @error('price_per_night') is-invalid @enderror" required>
-                            @error('price_per_night')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            <input id="price_per_night" type="number" step="0.01" class="form-control" data-room-type-price readonly>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="status" class="form-label">Estado</label>
@@ -75,3 +91,7 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('assest/js/room-type-details.js') }}" defer></script>
+@endpush

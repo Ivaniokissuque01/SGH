@@ -69,13 +69,17 @@
         </thead>
         <tbody>
             @forelse ($rooms as $room)
+                @php
+                    $roomCapacity = $room->roomType?->capacity ?? $room->capacity;
+                    $roomPrice = $room->roomType?->price_per_night ?? $room->price_per_night;
+                @endphp
                 <tr>
                     <td>{{ $room->room_code }}</td>
                     <td>{{ $room->room_number }}</td>
-                    <td>{{ $room->room_type }}</td>
+                    <td>{{ $room->roomType?->name ?? $room->room_type ?? '—' }}</td>
                     <td>{{ $room->floor }}</td>
-                    <td>{{ $room->capacity }}</td>
-                    <td>{{ number_format((float) $room->price_per_night, 2, ',', '.') }} Kz</td>
+                    <td>{{ $roomCapacity ?? '—' }}</td>
+                    <td>{{ $roomPrice !== null ? number_format((float) $roomPrice, 2, ',', '.').' Kz' : '—' }}</td>
                     <td>{{ $room->status }}</td>
                     <td>{{ $room->created_at->format('d/m/Y') }}</td>
                 </tr>

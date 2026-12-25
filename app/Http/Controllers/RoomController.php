@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Room;
+use App\Models\RoomType;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -23,20 +24,26 @@ class RoomController extends Controller
     {
         $validated = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
-            'room_type' => ['nullable', 'string', 'max:100'],
+            'room_type' => ['nullable', 'string', 'max:255'],
             'status' => ['nullable', Rule::in(Room::STATUSES)],
         ]);
         $search = trim($validated['search'] ?? '');
+        $roomTypeFilter = trim($validated['room_type'] ?? '');
 
         $rooms = Room::query()
+            ->with('roomType')
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $query->where(function (Builder $query) use ($search): void {
                     $query->where('room_code', 'like', "%{$search}%")
                         ->orWhere('room_number', 'like', "%{$search}%");
                 });
             })
-            ->when($validated['room_type'] ?? null, function (Builder $query, string $roomType): void {
-                $query->where('room_type', $roomType);
+            ->when($roomTypeFilter !== '', function (Builder $query) use ($roomTypeFilter): void {
+                $query->where(function (Builder $query) use ($roomTypeFilter): void {
+                    $query->whereHas('roomType', function (Builder $query) use ($roomTypeFilter): void {
+                        $query->where('name', $roomTypeFilter);
+                    })->orWhere('room_type', $roomTypeFilter);
+                });
             })
             ->when($validated['status'] ?? null, function (Builder $query, string $status): void {
                 $query->where('status', $status);
@@ -48,7 +55,7 @@ class RoomController extends Controller
         return view('admin.room.lista.index', [
             'rooms' => $rooms,
             'search' => $search,
-            'roomTypes' => Room::query()->distinct()->orderBy('room_type')->pluck('room_type'),
+            'roomTypes' => RoomType::query()->orderBy('name')->get(['id', 'name']),
             'statuses' => Room::STATUSES,
             'filters' => $validated,
             'statusBadgeStyles' => $this->statusBadgeStyles(),
@@ -60,8 +67,13 @@ class RoomController extends Controller
      */
     public function create(): View
     {
+        $roomTypes = RoomType::query()
+            ->where('status', true)
+            ->orderBy('name')
+            ->get(['id', 'name', 'capacity', 'price_per_night']);
+
         return view('admin.room.create.create', [
-            'statuses' => Room::STATUSES,
+            'roomTypes' => $roomTypes,
         ]);
     }
 
@@ -72,18 +84,27 @@ class RoomController extends Controller
     {
         $validated = $request->validate([
             'room_number' => ['required', 'string', 'max:50', 'unique:rooms,room_number'],
-            'room_type' => ['required', 'string', 'max:100'],
+            'room_type_id' => [
+                'required',
+                'integer',
+                Rule::exists('room_types', 'id')->where('status', true),
+            ],
             'floor' => ['required', 'integer', 'min:0', 'max:65535'],
-            'capacity' => ['required', 'integer', 'min:1', 'max:255'],
-            'price_per_night' => ['required', 'numeric', 'min:0', 'max:9999999999.99'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'description' => ['nullable', 'string', 'max:5000'],
+        ], [
+            'room_type_id.required' => 'Seleccione um tipo de quarto activo.',
+            'room_type_id.exists' => 'O tipo de quarto seleccionado não existe ou está inactivo.',
         ]);
 
+        $roomType = RoomType::query()->findOrFail($validated['room_type_id']);
         $validated['image'] = $this->storeRoomImage($request->file('image'));
         $validated['status'] = Room::STATUS_AVAILABLE;
 
-        Room::query()->create($validated);
+        Room::query()->create([
+            ...$validated,
+            'room_type_id' => $roomType->getKey(),
+        ]);
 
         return redirect()
             ->route('admin.rooms.index')
@@ -95,6 +116,8 @@ class RoomController extends Controller
      */
     public function show(Room $room): View
     {
+        $room->load('roomType');
+
         return view('admin.room.details.show', [
             'room' => $room,
             'statusBadgeStyles' => $this->statusBadgeStyles(),
@@ -106,8 +129,18 @@ class RoomController extends Controller
      */
     public function edit(Room $room): View
     {
+        $room->load('roomType');
+        $roomTypes = RoomType::query()
+            ->where('status', true)
+            ->when($room->room_type_id, function (Builder $query, int $roomTypeId): void {
+                $query->orWhereKey($roomTypeId);
+            })
+            ->orderBy('name')
+            ->get(['id', 'name', 'capacity', 'price_per_night', 'status']);
+
         return view('admin.room.editar.edit', [
             'room' => $room,
+            'roomTypes' => $roomTypes,
             'statuses' => Room::STATUSES,
         ]);
     }
@@ -119,14 +152,23 @@ class RoomController extends Controller
     {
         $validated = $request->validate([
             'room_number' => ['required', 'string', 'max:50', Rule::unique('rooms', 'room_number')->ignore($room)],
-            'room_type' => ['required', 'string', 'max:100'],
+            'room_type_id' => ['required', 'integer', 'exists:room_types,id'],
             'floor' => ['required', 'integer', 'min:0', 'max:65535'],
-            'capacity' => ['required', 'integer', 'min:1', 'max:255'],
-            'price_per_night' => ['required', 'numeric', 'min:0', 'max:9999999999.99'],
             'status' => ['required', Rule::in(Room::STATUSES)],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'description' => ['nullable', 'string', 'max:5000'],
+        ], [
+            'room_type_id.required' => 'Seleccione um tipo de quarto activo.',
+            'room_type_id.exists' => 'O tipo de quarto seleccionado não existe.',
         ]);
+
+        $roomType = RoomType::query()->findOrFail($validated['room_type_id']);
+
+        if (! $roomType->status && (int) $roomType->getKey() !== (int) $room->room_type_id) {
+            throw ValidationException::withMessages([
+                'room_type_id' => 'Não pode associar um quarto a um tipo inactivo.',
+            ]);
+        }
 
         $oldImage = $room->image;
         if ($request->hasFile('image')) {
@@ -180,7 +222,7 @@ class RoomController extends Controller
     public function report(Request $request): Response
     {
         $validated = $request->validate([
-            'room_type' => ['nullable', 'string', 'max:100'],
+            'room_type' => ['nullable', 'string', 'max:255'],
             'status' => ['nullable', Rule::in(Room::STATUSES)],
             'start_date' => ['nullable', 'date_format:Y-m-d'],
             'end_date' => ['nullable', 'date_format:Y-m-d'],
@@ -196,8 +238,13 @@ class RoomController extends Controller
         }
 
         $rooms = Room::query()
+            ->with('roomType')
             ->when($validated['room_type'] ?? null, function (Builder $query, string $roomType): void {
-                $query->where('room_type', $roomType);
+                $query->where(function (Builder $query) use ($roomType): void {
+                    $query->whereHas('roomType', function (Builder $query) use ($roomType): void {
+                        $query->where('name', $roomType);
+                    })->orWhere('room_type', $roomType);
+                });
             })
             ->when($validated['status'] ?? null, function (Builder $query, string $status): void {
                 $query->where('status', $status);

@@ -5,6 +5,11 @@
 
 @section('content')
     <div class="container-fluid">
+        @php
+            $roomCapacity = $room->roomType?->capacity ?? $room->capacity;
+            $roomPrice = $room->roomType?->price_per_night ?? $room->price_per_night;
+        @endphp
+
         @if (session('success'))
             <div class="alert alert-success">{{ session('success') }}</div>
         @endif
@@ -30,16 +35,16 @@
                     <div class="card-body">
                         <dl class="row">
                             <dt class="col-sm-5">Tipo de quarto</dt>
-                            <dd class="col-sm-7">{{ $room->room_type }}</dd>
+                            <dd class="col-sm-7">{{ $room->roomType?->name ?? $room->room_type ?? '—' }}</dd>
 
                             <dt class="col-sm-5">Piso</dt>
                             <dd class="col-sm-7">{{ $room->floor }}</dd>
 
                             <dt class="col-sm-5">Capacidade</dt>
-                            <dd class="col-sm-7">{{ $room->capacity }} {{ $room->capacity === 1 ? 'hóspede' : 'hóspedes' }}</dd>
+                            <dd class="col-sm-7">{{ $roomCapacity ?? '—' }}@if ($roomCapacity !== null) {{ $roomCapacity === 1 ? 'hóspede' : 'hóspedes' }}@endif</dd>
 
                             <dt class="col-sm-5">Preço por noite</dt>
-                            <dd class="col-sm-7">{{ number_format((float) $room->price_per_night, 2, ',', '.') }} Kz</dd>
+                            <dd class="col-sm-7">{{ $roomPrice !== null ? number_format((float) $roomPrice, 2, ',', '.').' Kz' : '—' }}</dd>
 
                             <dt class="col-sm-5">Data de registo</dt>
                             <dd class="col-sm-7">{{ $room->created_at->format('d/m/Y') }}</dd>

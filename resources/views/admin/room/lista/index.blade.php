@@ -36,7 +36,7 @@
                 <select id="room-type-filter" name="room_type" class="form-control">
                     <option value="">Todos os tipos</option>
                     @foreach ($roomTypes as $roomType)
-                        <option value="{{ $roomType }}" @selected(($filters['room_type'] ?? '') === $roomType)>{{ $roomType }}</option>
+                        <option value="{{ $roomType->name }}" @selected(($filters['room_type'] ?? '') === $roomType->name)>{{ $roomType->name }}</option>
                     @endforeach
                 </select>
             </div>
@@ -61,7 +61,7 @@
                 <select id="report-room-type" name="room_type" class="form-control">
                     <option value="">Todos os tipos</option>
                     @foreach ($roomTypes as $roomType)
-                        <option value="{{ $roomType }}">{{ $roomType }}</option>
+                        <option value="{{ $roomType->name }}">{{ $roomType->name }}</option>
                     @endforeach
                 </select>
             </div>
@@ -94,6 +94,10 @@
         @else
             <div class="d-flex flex-wrap">
                 @foreach ($rooms as $room)
+                    @php
+                        $roomCapacity = $room->roomType?->capacity ?? $room->capacity;
+                        $roomPrice = $room->roomType?->price_per_night ?? $room->price_per_night;
+                    @endphp
                     <div class="main-grid px-2">
                         <div class="grid-info h-100">
                             <div class="popular-rooms">
@@ -146,13 +150,13 @@
                                     <h3 class="font-w500 text-white pt-3 pb-2 m-0">
                                         <a href="{{ route('admin.rooms.show', $room) }}">Quarto {{ $room->room_number }}</a>
                                     </h3>
-                                    <span class="font-w400 text-white">{{ $room->room_code }} · {{ $room->room_type }}</span>
+                                    <span class="font-w400 text-white">{{ $room->room_code }} · {{ $room->roomType?->name ?? $room->room_type ?? '—' }}</span>
                                 </div>
                             </div>
                             <ul class="feature-list list-unstyled mt-3 mb-0">
                                 <li>Piso <span>{{ $room->floor }}</span></li>
-                                <li>Capacidade <span>{{ $room->capacity }} {{ $room->capacity === 1 ? 'hóspede' : 'hóspedes' }}</span></li>
-                                <li>Por noite <span>{{ number_format((float) $room->price_per_night, 2, ',', '.') }} Kz</span></li>
+                                <li>Capacidade <span>{{ $roomCapacity ?? '—' }}@if ($roomCapacity !== null) {{ $roomCapacity === 1 ? 'hóspede' : 'hóspedes' }}@endif</span></li>
+                                <li>Por noite <span>{{ $roomPrice !== null ? number_format((float) $roomPrice, 2, ',', '.').' Kz' : '—' }}</span></li>
                             </ul>
                         </div>
                     </div>

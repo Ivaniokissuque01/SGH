@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Room;
+use App\Models\RoomType;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Barryvdh\DomPDF\PDF as DomPdfDocument;
@@ -25,9 +26,17 @@ test('the room grid shows a friendly message when no rooms exist', function () {
 
 test('a newly registered room receives a code and available status', function () {
     $this->actingAs(User::factory()->admin()->create());
+    $roomType = RoomType::factory()->create([
+        'name' => 'Deluxe',
+        'capacity' => 3,
+        'price_per_night' => '35000.00',
+    ]);
 
     $this->get(route('admin.rooms.create'))
         ->assertOk()
+        ->assertSee('Deluxe')
+        ->assertSee('data-price="35000.00"', false)
+        ->assertSee('data-capacity="3"', false)
         ->assertSee('Data de registo')
         ->assertSee(now()->format('d/m/Y'))
         ->assertSee('readonly', false)
@@ -35,10 +44,10 @@ test('a newly registered room receives a code and available status', function ()
 
     $this->post(route('admin.rooms.store'), [
         'room_number' => '101',
-        'room_type' => 'Deluxe',
+        'room_type_id' => $roomType->id,
         'floor' => 1,
-        'capacity' => 2,
-        'price_per_night' => '25000.00',
+        'price_per_night' => '1.00',
+        'capacity' => 1,
         'status' => Room::STATUS_OCCUPIED,
         'description' => 'Quarto com varanda',
     ])
@@ -49,7 +58,129 @@ test('a newly registered room receives a code and available status', function ()
 
     expect($room->room_code)->toBe('QRT-001')
         ->and($room->status)->toBe(Room::STATUS_AVAILABLE)
-        ->and($room->description)->toBe('Quarto com varanda');
+        ->and($room->description)->toBe('Quarto com varanda')
+        ->and($room->room_type_id)->toBe($roomType->id)
+        ->and($room->roomType->price_per_night)->toBe('35000.00')
+        ->and($room->price_per_night)->toBeNull()
+        ->and($room->capacity)->toBeNull();
+});
+
+test('room registration only offers active room types and reports when none are active', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
+    $inactiveRoomType = RoomType::factory()->create([
+        'name' => 'Tipo Inactivo',
+        'status' => false,
+    ]);
+
+    $this->get(route('admin.rooms.create'))
+        ->assertOk()
+        ->assertSee('Não existem tipos de quarto activos.')
+        ->assertDontSee($inactiveRoomType->name)
+        ->assertSee('disabled', false);
+
+    $activeRoomType = RoomType::factory()->create([
+        'name' => 'Tipo Activo',
+        'status' => true,
+    ]);
+
+    $this->get(route('admin.rooms.create'))
+        ->assertOk()
+        ->assertSee($activeRoomType->name)
+        ->assertDontSee($inactiveRoomType->name);
+});
+
+test('inactive room types cannot be submitted for a new room', function () {
+    $this->actingAs(User::factory()->admin()->create());
+    $inactiveRoomType = RoomType::factory()->create(['status' => false]);
+
+    $this->from(route('admin.rooms.create'))
+        ->post(route('admin.rooms.store'), [
+            'room_number' => '102',
+            'room_type_id' => $inactiveRoomType->id,
+            'floor' => 1,
+        ])
+        ->assertRedirect(route('admin.rooms.create'))
+        ->assertInvalid(['room_type_id']);
+
+    $this->assertDatabaseMissing('rooms', ['room_number' => '102']);
+});
+
+test('room list and edit show the current room type price and capacity', function () {
+    $this->actingAs(User::factory()->admin()->create());
+    $roomType = RoomType::factory()->create([
+        'name' => 'Suite Associada',
+        'capacity' => 4,
+        'price_per_night' => '45000.00',
+    ]);
+    $room = Room::factory()->create([
+        'room_type_id' => $roomType->id,
+        'room_type' => 'Suite Associada',
+        'room_number' => '103',
+        'capacity' => null,
+        'price_per_night' => null,
+    ]);
+
+    $roomType->update([
+        'capacity' => 5,
+        'price_per_night' => '50000.00',
+    ]);
+
+    $this->get(route('admin.rooms.index'))
+        ->assertOk()
+        ->assertSee('Suite Associada')
+        ->assertSee('50.000,00 Kz')
+        ->assertSee('5 hóspedes');
+
+    $this->get(route('admin.rooms.edit', $room))
+        ->assertOk()
+        ->assertSee('value="'.$roomType->id.'"', false)
+        ->assertSee('selected', false)
+        ->assertSee('data-price="50000.00"', false)
+        ->assertSee('data-capacity="5"', false);
+
+    $this->get(route('admin.rooms.show', $room))
+        ->assertOk()
+        ->assertSee('50.000,00 Kz')
+        ->assertSee('5 hóspedes');
+
+    expect($roomType->rooms()->sole()->is($room))->toBeTrue();
+});
+
+test('updating a room changes its type and always uses the catalog price', function () {
+    $this->actingAs(User::factory()->admin()->create());
+    $originalType = RoomType::factory()->create([
+        'name' => 'Tipo Original',
+        'price_per_night' => '30000.00',
+    ]);
+    $newType = RoomType::factory()->create([
+        'name' => 'Tipo Actualizado',
+        'price_per_night' => '60000.00',
+        'capacity' => 6,
+    ]);
+    $room = Room::factory()->create([
+        'room_type_id' => $originalType->id,
+        'room_type' => $originalType->name,
+    ]);
+
+    $this->put(route('admin.rooms.update', $room), [
+        'room_number' => $room->room_number,
+        'room_type_id' => $newType->id,
+        'floor' => $room->floor,
+        'status' => Room::STATUS_AVAILABLE,
+        'price_per_night' => '1.00',
+        'capacity' => 1,
+    ])
+        ->assertRedirect(route('admin.rooms.show', $room))
+        ->assertSessionHas('success');
+
+    expect($room->fresh()->room_type_id)->toBe($newType->id)
+        ->and($room->fresh()->roomType->price_per_night)->toBe('60000.00')
+        ->and($room->fresh()->roomType->capacity)->toBe(6);
+
+    $this->get(route('admin.rooms.show', $room))
+        ->assertOk()
+        ->assertSee('60.000,00 Kz');
 });
 
 test('room codes are generated sequentially and remain unique', function () {
@@ -186,13 +317,12 @@ test('room images are stored on the public disk and invalid uploads are rejected
     $this->actingAs(User::factory()->admin()->create());
 
     Storage::fake('public');
+    $roomType = RoomType::factory()->create();
 
     $this->post(route('admin.rooms.store'), [
         'room_number' => '401',
-        'room_type' => 'Standard',
+        'room_type_id' => $roomType->id,
         'floor' => 4,
-        'capacity' => 2,
-        'price_per_night' => 18000,
         'image' => UploadedFile::fake()->createWithContent(
             'room.jpg',
             file_get_contents(public_path('assest/images/roomgrid-img/pic-1.jpg')),
@@ -206,10 +336,8 @@ test('room images are stored on the public disk and invalid uploads are rejected
     $this->from(route('admin.rooms.create'))
         ->post(route('admin.rooms.store'), [
             'room_number' => '402',
-            'room_type' => 'Standard',
+            'room_type_id' => $roomType->id,
             'floor' => 4,
-            'capacity' => 2,
-            'price_per_night' => 18000,
             'image' => UploadedFile::fake()->create('room.txt', 10, 'text/plain'),
         ])
         ->assertRedirect(route('admin.rooms.create'))
@@ -244,8 +372,15 @@ test('a room details page displays its complete information and image fallback',
 test('editing a room preserves its code and registration timestamp', function () {
     $this->actingAs(User::factory()->admin()->create());
 
+    $roomType = RoomType::factory()->create([
+        'name' => 'Suite',
+        'price_per_night' => '40000.00',
+        'capacity' => 4,
+    ]);
     $room = Room::factory()->create([
         'created_at' => Carbon::parse('2026-10-12 09:00:00'),
+        'room_type_id' => $roomType->id,
+        'room_type' => 'Suite',
     ]);
     $code = $room->room_code;
     $createdAt = $room->created_at;
@@ -258,10 +393,8 @@ test('editing a room preserves its code and registration timestamp', function ()
 
     $this->put(route('admin.rooms.update', $room), [
         'room_number' => $room->room_number,
-        'room_type' => 'Suite',
+        'room_type_id' => $roomType->id,
         'floor' => 3,
-        'capacity' => 4,
-        'price_per_night' => '40000.00',
         'status' => Room::STATUS_RESERVED,
         'created_at' => '2020-01-01 00:00:00',
     ])
@@ -271,6 +404,7 @@ test('editing a room preserves its code and registration timestamp', function ()
     expect($room->fresh()->room_code)->toBe($code)
         ->and($room->fresh()->created_at->format('Y-m-d H:i:s'))->toBe($createdAt->format('Y-m-d H:i:s'))
         ->and($room->fresh()->room_type)->toBe('Suite')
+        ->and($room->fresh()->room_type_id)->toBe($roomType->id)
         ->and($room->fresh()->status)->toBe(Room::STATUS_RESERVED);
 });
 
@@ -309,20 +443,17 @@ test('room registration validates required fields and unique room numbers', func
         ->assertRedirect(route('admin.rooms.create'))
         ->assertInvalid([
             'room_number',
-            'room_type',
+            'room_type_id',
             'floor',
-            'capacity',
-            'price_per_night',
         ]);
 
     $room = Room::factory()->create();
+    $roomType = RoomType::factory()->create();
     $this->from(route('admin.rooms.create'))
         ->post(route('admin.rooms.store'), [
             'room_number' => $room->room_number,
-            'room_type' => 'Standard',
+            'room_type_id' => $roomType->id,
             'floor' => 0,
-            'capacity' => 1,
-            'price_per_night' => 10000,
         ])
         ->assertRedirect(route('admin.rooms.create'))
         ->assertInvalid(['room_number']);

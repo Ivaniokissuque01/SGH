@@ -6,9 +6,11 @@ use Database\Factories\RoomFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
     'room_number',
+    'room_type_id',
     'room_type',
     'floor',
     'capacity',
@@ -45,6 +47,11 @@ class Room extends Model
         self::STATUS_MAINTENANCE,
         self::STATUS_INACTIVE,
     ];
+
+    public function roomType(): BelongsTo
+    {
+        return $this->belongsTo(RoomType::class);
+    }
 
     protected static function booted(): void
     {
