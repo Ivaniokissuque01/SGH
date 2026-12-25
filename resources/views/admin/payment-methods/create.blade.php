@@ -1,0 +1,44 @@
+@extends('layouts.main')
+
+@section('title', 'Cadastrar método de pagamento')
+@section('page_title', 'Cadastrar método de pagamento')
+
+@section('content')
+    <div class="container-fluid">
+        @if (session('error'))
+            <div class="alert alert-danger">{{ session('error') }}</div>
+        @endif
+
+        <div class="card">
+            <div class="card-header">
+                <h4 class="card-title">Novo método de pagamento</h4>
+            </div>
+            <div class="card-body">
+                <form action="{{ route('admin.payment-methods.store') }}" method="POST">
+                    @csrf
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="name" class="form-label">Nome do método de pagamento</label>
+                            <input id="name" name="name" value="{{ old('name') }}" class="form-control @error('name') is-invalid @enderror" required>
+                            @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="active" class="form-label">Estado</label>
+                            <select id="active" name="active" class="form-control @error('active') is-invalid @enderror" required>
+                                <option value="1" @selected((string) old('active', '1') === '1')>Activo</option>
+                                <option value="0" @selected((string) old('active', '1') === '0')>Inactivo</option>
+                            </select>
+                            @error('active')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="created_at" class="form-label">Data de registo</label>
+                            <input id="created_at" value="{{ now()->format('d/m/Y') }}" class="form-control" readonly>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Cadastrar método</button>
+                    <a href="{{ route('admin.payment-methods.index') }}" class="btn btn-secondary">Cancelar</a>
+                </form>
+            </div>
+        </div>
+    </div>
+@endsection
