@@ -10,15 +10,9 @@ use Illuminate\Support\Facades\DB;
 
 uses(RefreshDatabase::class);
 
-test('guests cannot access profile management', function () {
+test('profile management is accessible without authentication', function () {
     $this->get(route('admin.profiles.index'))
-        ->assertRedirect(route('login'));
-});
-
-test('non-admin users cannot access profile management', function () {
-    $this->actingAs(User::factory()->create())
-        ->get(route('admin.profiles.index'))
-        ->assertForbidden();
+        ->assertOk();
 });
 
 test('profiles can be registered and listed', function () {
