@@ -26,7 +26,7 @@ class PaymentMethodController extends Controller
 
         $filters['search'] = trim($filters['search'] ?? '');
 
-        return view('admin.payment-methods.index', [
+        return view('admin.payment-methods.list.index', [
             'paymentMethods' => $this->filteredPaymentMethods($filters)
                 ->latest()
                 ->paginate(10)
@@ -40,7 +40,7 @@ class PaymentMethodController extends Controller
      */
     public function create(): View
     {
-        return view('admin.payment-methods.create');
+        return view('admin.payment-methods.create.index');
     }
 
     /**
@@ -71,7 +71,7 @@ class PaymentMethodController extends Controller
      */
     public function show(PaymentMethod $paymentMethod): View
     {
-        return view('admin.payment-methods.show', compact('paymentMethod'));
+        return view('admin.payment-methods.details.index', compact('paymentMethod'));
     }
 
     /**
@@ -79,7 +79,7 @@ class PaymentMethodController extends Controller
      */
     public function edit(PaymentMethod $paymentMethod): View
     {
-        return view('admin.payment-methods.edit', compact('paymentMethod'));
+        return view('admin.payment-methods.edit.index', compact('paymentMethod'));
     }
 
     /**
@@ -173,7 +173,7 @@ class PaymentMethodController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('admin.payment-methods.report', [
+        return view('admin.payment-methods.report.index', [
             'paymentMethods' => $paymentMethods,
             'filters' => $filters,
             'generatedAt' => now(),

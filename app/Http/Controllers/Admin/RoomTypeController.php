@@ -30,7 +30,7 @@ class RoomTypeController extends Controller
         $search = trim($filters['search'] ?? '');
         $filters['search'] = $search;
 
-        return view('admin.room-types.lista.index', [
+        return view('admin.room-types.list.index', [
             'roomTypes' => $this->filteredRoomTypes($filters)
                 ->latest()
                 ->paginate(10)
@@ -48,7 +48,7 @@ class RoomTypeController extends Controller
      */
     public function create(): View
     {
-        return view('admin.room-types.create.create');
+        return view('admin.room-types.create.index');
     }
 
     /**
@@ -84,7 +84,7 @@ class RoomTypeController extends Controller
      */
     public function show(RoomType $roomType): View
     {
-        return view('admin.room-types.details.details', compact('roomType'));
+        return view('admin.room-types.details.index', compact('roomType'));
     }
 
     /**
@@ -92,7 +92,7 @@ class RoomTypeController extends Controller
      */
     public function edit(RoomType $roomType): View
     {
-        return view('admin.room-types.editar.editar', compact('roomType'));
+        return view('admin.room-types.edit.index', compact('roomType'));
     }
 
     /**
@@ -190,6 +190,7 @@ class RoomTypeController extends Controller
     public function report(Request $request): View
     {
         $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
             'name' => ['nullable', 'string', 'max:255'],
             'status' => ['nullable', 'boolean'],
             'start_date' => ['nullable', 'date_format:Y-m-d'],
@@ -209,7 +210,7 @@ class RoomTypeController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('admin.room-types.report.report', [
+        return view('admin.room-types.report.index', [
             'roomTypes' => $roomTypes,
             'filters' => $filters,
             'generatedAt' => now(),
