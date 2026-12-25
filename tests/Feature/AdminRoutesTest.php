@@ -33,6 +33,15 @@ test('guests cannot access admin pages or actions', function () {
 
     $this->get(route('admin.room-types.index'))
         ->assertRedirect(route('login'));
+
+    $this->get(route('admin.profiles.index'))
+        ->assertRedirect(route('login'));
+
+    $this->get(route('admin.payment-methods.index'))
+        ->assertRedirect(route('login'));
+
+    $this->get(route('admin.guests.index'))
+        ->assertRedirect(route('login'));
 });
 
 test('authenticated non-admin users cannot access the admin panel', function () {

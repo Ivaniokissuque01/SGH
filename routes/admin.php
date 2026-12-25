@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\GuestController;
+use App\Http\Controllers\Admin\PaymentMethodController;
+use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\RoomTypeController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\RoomController;
@@ -19,4 +22,16 @@ Route::middleware(['auth', 'can:access-admin-panel'])->group(function (): void {
         ->name('room-types.toggle-status');
     Route::resource('room-types', RoomTypeController::class)
         ->parameters(['room-types' => 'roomType']);
+
+    Route::get('profiles/report', [ProfileController::class, 'report'])->name('profiles.report');
+    Route::resource('profiles', ProfileController::class);
+
+    Route::get('payment-methods/report', [PaymentMethodController::class, 'report'])->name('payment-methods.report');
+    Route::patch('payment-methods/{paymentMethod}/toggle-status', [PaymentMethodController::class, 'toggleStatus'])
+        ->name('payment-methods.toggle-status');
+    Route::resource('payment-methods', PaymentMethodController::class)
+        ->parameters(['payment-methods' => 'paymentMethod']);
+
+    Route::get('guests/report', [GuestController::class, 'report'])->name('guests.report');
+    Route::resource('guests', GuestController::class);
 });
