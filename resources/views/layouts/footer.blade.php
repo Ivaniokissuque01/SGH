@@ -1,5 +1,9 @@
-<div class="footer">
-    <div class="copyright">
-        <p>Direitos de autor © Concebido e desenvolvido por <a href="https://dexignlab.com/" target="_blank" rel="noopener noreferrer">IvanioKissuque</a> 2022</p>
+<footer class="lg-footer">
+    <div class="lg-footer-status">
+        <span class="lg-shift-dot" aria-hidden="true"></span>
+        <span>Hotel Miradouro · Marginal de Luanda, Angola · Sistema Operacional</span>
     </div>
-</div>
+    <div class="lg-mono">
+        PMS Liquid Glass v2.4 · Moeda: Kz (AOA)
+    </div>
+</footer>

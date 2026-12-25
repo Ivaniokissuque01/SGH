@@ -225,7 +225,7 @@ test('guest reports filter records and validate date range', function () {
         'end_date' => '2026-10-12',
     ]))
         ->assertOk()
-        ->assertViewIs('admin.guests.report')
+        ->assertViewIs('admin.guests.report.index')
         ->assertViewHas('guests', fn ($guests) => $guests->modelKeys() === [$matching->id])
         ->assertViewHas('totalGuests', 1)
         ->assertViewHas('nationalitiesCount', 1);

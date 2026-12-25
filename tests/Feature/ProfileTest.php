@@ -151,7 +151,7 @@ test('profile reports filter records and reject inverted date ranges', function 
         'end_date' => '2026-10-12',
     ]))
         ->assertOk()
-        ->assertViewIs('admin.profiles.report')
+        ->assertViewIs('admin.profiles.report.index')
         ->assertViewHas('profiles', fn ($profiles) => $profiles->modelKeys() === [$matching->id])
         ->assertViewHas('totalProfiles', 1)
         ->assertViewHas('profilesWithDescription', 1);

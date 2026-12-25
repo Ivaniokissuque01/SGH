@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('room_types')) {
+            return;
+        }
+
         Schema::create('room_types', function (Blueprint $table) {
             $table->id();
             $table->string('name')->unique();
@@ -20,6 +24,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('room_types');
+        // Preserva a tabela criada pela migração 2026_12_23_100115_create_room_types_table.
     }
 };

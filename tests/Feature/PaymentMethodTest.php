@@ -170,7 +170,7 @@ test('payment method reports filter records and calculate totals', function () {
         'end_date' => '2026-10-12',
     ]))
         ->assertOk()
-        ->assertViewIs('admin.payment-methods.report')
+        ->assertViewIs('admin.payment-methods.report.index')
         ->assertViewHas('paymentMethods', fn ($methods) => $methods->modelKeys() === [$matching->id])
         ->assertViewHas('totalPaymentMethods', 1)
         ->assertViewHas('activePaymentMethods', 1)

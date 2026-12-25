@@ -1,117 +1,178 @@
-<div class="deznav">
-    <div class="deznav-scroll">
-<<<<<<< HEAD
-        <div class="header-bx">
-            <a class="nav-link header-profile2 position-relative" href="{{ route('admin.dashboard') }}">
-=======
+<aside id="lg-sidebar" class="lg-sidebar" aria-label="Menu principal">
+    <div class="lg-sidebar-brand">
+        <a href="{{ route('admin.dashboard') }}" class="lg-brand-link">
+            <span class="lg-brand-mark" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/>
+                </svg>
+            </span>
+            <span class="lg-brand-text">
+                <span class="lg-brand-name">Hotel Miradouro</span>
+                <span class="lg-brand-sub">Gestão Hoteleira</span>
+            </span>
+        </a>
 
-        <div class="dropdown header-bx">
-            <a class="nav-link header-profile2 position-relative" href="javascript:void(0);" role="button" data-bs-toggle="dropdown">
->>>>>>> 890958cc78ad9d409b7790dee5ab1a2cffe49b09
-                <div class="header-img position-relative">
-                    <img src="{{ asset('assest/images/header-img/pic-1.jpg') }}" alt="header-img">
-                    <svg class="header-circle" width="130" height="130" viewBox="0 0 130 130" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M130 65C130 100.899 100.899 130 65 130C29.1015 130 0 100.899 0 65C0 29.1015 29.1015 0 65 0C100.899 0 130 29.1015 130 65ZM4.99306 65C4.99306 98.1409 31.8591 125.007 65 125.007C98.1409 125.007 125.007 98.1409 125.007 65C125.007 31.8591 98.1409 4.99306 65 4.99306C31.8591 4.99306 4.99306 31.8591 4.99306 65Z" fill="#FFD482"/>
-                        <path d="M65 2.49653C65 1.11774 66.1182 -0.00500592 67.496 0.0479365C76.3746 0.389105 85.0984 2.54751 93.1247 6.39966C101.902 10.6123 109.621 16.7428 115.711 24.3385C121.802 31.9341 126.108 40.8009 128.312 50.284C130.516 59.7671 130.562 69.6242 128.446 79.1274C126.33 88.6305 122.106 97.5369 116.087 105.189C110.067 112.841 102.406 119.043 93.6677 123.337C84.9299 127.631 75.3391 129.907 65.6037 129.997C56.7012 130.08 47.8858 128.333 39.7012 124.875C38.4312 124.338 37.895 122.847 38.48 121.598C39.065 120.35 40.5495 119.817 41.8213 120.35C49.3273 123.493 57.4027 125.08 65.5573 125.004C74.5449 124.921 83.399 122.819 91.4656 118.855C99.5322 114.891 106.605 109.166 112.162 102.102C117.72 95.0375 121.619 86.8153 123.572 78.0421C125.526 69.269 125.484 60.1691 123.449 51.4145C121.414 42.6598 117.438 34.4741 111.816 27.4619C106.193 20.4497 99.0674 14.7901 90.9643 10.9011C83.6123 7.3726 75.6263 5.38343 67.4958 5.04499C66.1182 4.98764 65 3.87533 65 2.49653Z" fill="var(--primary)"/>
-                    </svg>
-<<<<<<< HEAD
-=======
+        <button id="lg-sidebar-collapse" type="button" class="lg-sidebar-collapse-btn" aria-label="Recolher ou expandir barra lateral" title="Recolher barra lateral">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="18" height="18" x="3" y="3" rx="3"/><path d="M9 3v18"/>
+            </svg>
+        </button>
+    </div>
 
-                    <div class="header-edit position-absolute">
-                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M3.02526 12.5567L7.44727 16.9762L16.2481 8.17043L11.8261 3.75092L3.02526 12.5567Z" fill="#fff"/>
-                            <path d="M19.6341 3.01762L16.9827 0.366211C16.7401 0.123594 16.4227 0.00160156 16.1051 0H16.0919C15.7743 0.00160156 15.4573 0.123594 15.2153 0.366211L13.4453 2.13383L17.8665 6.55262L19.6342 4.785C19.8768 4.54238 19.9988 4.22539 20.0004 3.90781V3.89461C19.9987 3.57719 19.8767 3.2602 19.6341 3.01762Z" fill="#fff"/>
-                            <path d="M0 20L5.745 18.6738L1.32379 14.255L0 20Z" fill="#fff"/>
+    <nav class="lg-sidebar-scroll">
+        {{-- Visão Geral --}}
+        <div class="lg-nav-group">
+            <div class="lg-nav-group-label">Visão Geral</div>
+            <ul class="lg-nav-list">
+                <li>
+                    <a href="{{ route('admin.dashboard') }}" class="lg-nav-link {{ request()->routeIs('admin.dashboard') ? 'is-active' : '' }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect width="7" height="9" x="3" y="3" rx="1.5"/><rect width="7" height="5" x="14" y="3" rx="1.5"/><rect width="7" height="9" x="14" y="12" rx="1.5"/><rect width="7" height="5" x="3" y="16" rx="1.5"/>
                         </svg>
-                    </div>
->>>>>>> 890958cc78ad9d409b7790dee5ab1a2cffe49b09
-                </div>
-
-                <div class="header-content">
-                    <h2 class="font-w500">SGH</h2>
-                    <span class="font-w400">Painel de Gestão</span>
-                </div>
-            </a>
+                        <span class="lg-nav-text">Painel Principal</span>
+                    </a>
+                </li>
+            </ul>
         </div>
 
-        <ul class="metismenu" id="menu">
+        {{-- Operações --}}
+        <div class="lg-nav-group">
+            <div class="lg-nav-group-label">Operações</div>
+            <ul class="lg-nav-list">
+                <li>
+                    <a href="{{ route('admin.rooms.index') }}" class="lg-nav-link {{ request()->routeIs('admin.rooms.*') ? 'is-active' : '' }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M12 4v6"/><path d="M2 18h20"/>
+                        </svg>
+                        <span class="lg-nav-text">Mapa de Quartos</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('admin.room-types.index') }}" class="lg-nav-link {{ request()->routeIs('admin.room-types.*') ? 'is-active' : '' }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>
+                        </svg>
+                        <span class="lg-nav-text">Tipos de Quarto</span>
+                    </a>
+                    <ul class="lg-nav-sublist">
+                        <li>
+                            <a href="{{ route('admin.room-types.index') }}" class="lg-nav-sublink {{ request()->routeIs('admin.room-types.index') ? 'is-active' : '' }}">Listar tipos de quarto</a>
+                        </li>
+                        <li>
+                            <a href="{{ route('admin.room-types.create') }}" class="lg-nav-sublink {{ request()->routeIs('admin.room-types.create') ? 'is-active' : '' }}">Cadastrar tipo de quarto</a>
+                        </li>
+                    </ul>
+                </li>
+                <li>
+                    <a href="{{ route('admin.reservations.index') }}" class="lg-nav-link {{ request()->routeIs('admin.reservations.*') ? 'is-active' : '' }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>
+                        </svg>
+                        <span class="lg-nav-text">Reservas</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('admin.checkin.index') }}" class="lg-nav-link {{ request()->routeIs('admin.checkin.*') ? 'is-active' : '' }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/>
+                        </svg>
+                        <span class="lg-nav-text">Check-in / Check-out</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('admin.services.index') }}" class="lg-nav-link {{ request()->routeIs('admin.services.*') ? 'is-active' : '' }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M2 12h20"/><path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="m4 8 16-4"/><path d="m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8"/>
+                        </svg>
+                        <span class="lg-nav-text">Serviços & Consumos</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
 
-            {{-- Painel --}}
+        {{-- Clientes & Equipa --}}
+        <div class="lg-nav-group">
+            <div class="lg-nav-group-label">Clientes & Equipa</div>
+            <ul class="lg-nav-list">
+                <li>
+                    <a href="{{ route('admin.guests.index') }}" class="lg-nav-link {{ request()->routeIs('admin.guests.*') ? 'is-active' : '' }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                        <span class="lg-nav-text">Hóspedes</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('admin.clients.index') }}" class="lg-nav-link {{ request()->routeIs('admin.clients.*') ? 'is-active' : '' }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                        </svg>
+                        <span class="lg-nav-text">Clientes</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('admin.employees.index') }}" class="lg-nav-link {{ request()->routeIs('admin.employees.*') ? 'is-active' : '' }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect width="18" height="18" x="3" y="4" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7 20v-1a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v1"/>
+                        </svg>
+                        <span class="lg-nav-text">Funcionários</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        {{-- Financeiro --}}
+        <div class="lg-nav-group">
+            <div class="lg-nav-group-label">Financeiro</div>
+            <ul class="lg-nav-list">
+                <li>
+                    <a href="{{ route('admin.payments.index') }}" class="lg-nav-link {{ request()->routeIs('admin.payments.*') ? 'is-active' : '' }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>
+                        </svg>
+                        <span class="lg-nav-text">Pagamentos & Facturas</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('admin.payment-methods.index') }}" class="lg-nav-link {{ request()->routeIs('admin.payment-methods.*') ? 'is-active' : '' }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>
+                        </svg>
+                        <span class="lg-nav-text">Métodos de Pagamento</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('admin.reports.index') }}" class="lg-nav-link {{ request()->routeIs('admin.reports.*') ? 'is-active' : '' }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>
+                        </svg>
+                        <span class="lg-nav-text">Relatórios</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    {{-- Sistema (Bottom) --}}
+    <div class="lg-sidebar-footer">
+        <div class="lg-nav-group-label" style="padding-top:0;">Sistema</div>
+        <ul class="lg-nav-list">
             <li>
-                <a class="has-arrow" href="javascript:void(0);" aria-expanded="false">
-
-                    <i class="flaticon-025-dashboard"></i>
-                    <span class="nav-text">Painel</span>
+                <a href="{{ route('admin.settings.index') }}" class="lg-nav-link {{ request()->routeIs('admin.settings.*') ? 'is-active' : '' }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+                    </svg>
+                    <span class="lg-nav-text">Definições & Perfil</span>
                 </a>
-
-                <ul aria-expanded="false">
-                    <li>
-                        <a href="{{ route('admin.dashboard') }}">
-                            Painel
-                        </a>
-                    </li>
-                </ul>
             </li>
-
-
-            {{-- Funcionários --}}
-            <li class="{{ request()->routeIs('admin.employees.*') ? 'mm-active' : '' }}">
-
-                <a class="has-arrow" href="javascript:void(0);"
-                    aria-expanded="{{ request()->routeIs('admin.employees.*') ? 'true' : 'false' }}">
-
-                    <i class="flaticon-381-user-7"></i>
-                    <span class="nav-text">Funcionários</span>
+            <li>
+                <a href="{{ route('admin.profiles.index') }}" class="lg-nav-link {{ request()->routeIs('admin.profiles.*') ? 'is-active' : '' }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
+                    </svg>
+                    <span class="lg-nav-text">Perfis de Acesso</span>
                 </a>
-
-                <ul aria-expanded="{{ request()->routeIs('admin.employees.*') ? 'true' : 'false' }}">
-
-                    <li class="{{ request()->routeIs('admin.employees.index') ? 'mm-active' : '' }}">
-                        <a href="{{ route('admin.employees.index') }}">
-                            Listar funcionários
-                        </a>
-                    </li>
-
-                    <li class="{{ request()->routeIs('admin.employees.create') ? 'mm-active' : '' }}">
-                        <a href="{{ route('admin.employees.create') }}">
-                            Cadastrar funcionário
-                        </a>
-                    </li>
-
-                </ul>
-            </li>
-
-            {{-- Tipos de quarto --}}
-            <li class="{{ request()->routeIs('admin.room-types.*') ? 'mm-active' : '' }}">
-                <a class="has-arrow" href="javascript:void(0);"
-                    aria-expanded="{{ request()->routeIs('admin.room-types.*') ? 'true' : 'false' }}">
-
-                    <i class="flaticon-381-home"></i>
-                    <span class="nav-text">Tipos de quarto</span>
-                </a>
-
-                <ul aria-expanded="{{ request()->routeIs('admin.room-types.*') ? 'true' : 'false' }}">
-
-                    <li class="{{ request()->routeIs('admin.room-types.index') ? 'mm-active' : '' }}">
-                        <a href="{{ route('admin.room-types.index') }}">
-                            Listar tipos
-                        </a>
-                    </li>
-
-                    <li class="{{ request()->routeIs('admin.room-types.create') ? 'mm-active' : '' }}">
-                        <a href="{{ route('admin.room-types.create') }}">
-                            Cadastrar tipo
-                        </a>
-                    </li>
-
-                </ul>
             </li>
         </ul>
-
-        <div class="copyright">
-            <h6>Painel de Gestão Hoteleira <span class="fs-14 font-w400">© 2022 Todos os direitos reservados</span></h6>
-            <p class="fs-12 mb-4">Feito com <span class="heart"></span> por DexignLab</p>
-        </div>
-
     </div>
-</div>
+</aside>

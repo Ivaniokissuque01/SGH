@@ -1,12 +1,32 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\EmployeeController;
+use App\Http\Controllers\Admin\GuestController;
+use App\Http\Controllers\Admin\OperationsController;
+use App\Http\Controllers\Admin\PaymentMethodController;
+use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\RoomTypeController;
+use App\Http\Controllers\ClientController;
+use App\Http\Controllers\RoomController;
+use Illuminate\Support\Facades\Route;
 
 Route::view('/dashboard', 'admin.dashboard.index')->name('dashboard');
-<<<<<<< HEAD
+
+Route::get('reservations', [OperationsController::class, 'reservations'])->name('reservations.index');
+Route::get('checkin', [OperationsController::class, 'checkin'])->name('checkin.index');
+Route::get('services', [OperationsController::class, 'services'])->name('services.index');
+Route::get('payments', [OperationsController::class, 'payments'])->name('payments.index');
+Route::get('reports', [OperationsController::class, 'reports'])->name('reports.index');
+Route::get('settings', [OperationsController::class, 'settings'])->name('settings.index');
+
 Route::get('clients/report', [ClientController::class, 'report'])->name('clients.report');
 Route::resource('clients', ClientController::class);
+
+Route::get('employees/report', [EmployeeController::class, 'report'])->name('employees.report');
+Route::patch('employees/{employee}/toggle-status', [EmployeeController::class, 'toggleStatus'])
+    ->name('employees.toggle-status');
+Route::resource('employees', EmployeeController::class)->except(['destroy']);
+
 Route::get('rooms/report', [RoomController::class, 'report'])->name('rooms.report');
 Route::patch('rooms/{room}/status', [RoomController::class, 'changeStatus'])->name('rooms.status');
 Route::patch('rooms/{room}/deactivate', [RoomController::class, 'deactivate'])->name('rooms.deactivate');
@@ -29,5 +49,3 @@ Route::resource('payment-methods', PaymentMethodController::class)
 
 Route::get('guests/report', [GuestController::class, 'report'])->name('guests.report');
 Route::resource('guests', GuestController::class);
-=======
->>>>>>> 890958cc78ad9d409b7790dee5ab1a2cffe49b09

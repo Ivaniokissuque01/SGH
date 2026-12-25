@@ -25,7 +25,7 @@ class ProfileController extends Controller
 
         $filters['search'] = trim($filters['search'] ?? '');
 
-        return view('admin.profiles.index', [
+        return view('admin.profiles.list.index', [
             'profiles' => $this->filteredProfiles($filters)
                 ->latest()
                 ->paginate(10)
@@ -39,7 +39,7 @@ class ProfileController extends Controller
      */
     public function create(): View
     {
-        return view('admin.profiles.create');
+        return view('admin.profiles.create.index');
     }
 
     /**
@@ -69,7 +69,7 @@ class ProfileController extends Controller
      */
     public function show(Profile $profile): View
     {
-        return view('admin.profiles.show', compact('profile'));
+        return view('admin.profiles.details.index', compact('profile'));
     }
 
     /**
@@ -77,7 +77,7 @@ class ProfileController extends Controller
      */
     public function edit(Profile $profile): View
     {
-        return view('admin.profiles.edit', compact('profile'));
+        return view('admin.profiles.edit.index', compact('profile'));
     }
 
     /**
@@ -147,7 +147,7 @@ class ProfileController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('admin.profiles.report', [
+        return view('admin.profiles.report.index', [
             'profiles' => $profiles,
             'filters' => $filters,
             'generatedAt' => now(),

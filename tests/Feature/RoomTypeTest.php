@@ -204,7 +204,7 @@ test('the room type listing displays validation feedback', function () {
         new MessageBag(['status' => 'O estado seleccionado é inválido.']),
     );
 
-    $this->view('admin.room-types.lista.index', [
+    $this->view('admin.room-types.list.index', [
         'roomTypes' => RoomType::query()->paginate(10),
         'filters' => [],
         'capacities' => collect(),
@@ -330,7 +330,7 @@ test('room type reports filter records and include price capacity and status tot
         'end_date' => '2026-10-12',
     ]))
         ->assertOk()
-        ->assertViewIs('admin.room-types.report.report')
+        ->assertViewIs('admin.room-types.report.index')
         ->assertViewHas('roomTypes', fn ($roomTypes) => $roomTypes->modelKeys() === [$matchingRoomType->id])
         ->assertViewHas('totalRoomTypes', 1)
         ->assertViewHas('activeRoomTypes', 1)

@@ -28,7 +28,7 @@ class GuestController extends Controller
         $filters['search'] = trim($filters['search'] ?? '');
         $filters['nationality'] = trim($filters['nationality'] ?? '');
 
-        return view('admin.guests.index', [
+        return view('admin.guests.list.index', [
             'guests' => $this->filteredGuests($filters)
                 ->latest()
                 ->paginate(10)
@@ -47,7 +47,7 @@ class GuestController extends Controller
      */
     public function create(): View
     {
-        return view('admin.guests.create', [
+        return view('admin.guests.create.index', [
             'documentTypes' => Guest::DOCUMENT_TYPES,
         ]);
     }
@@ -79,7 +79,7 @@ class GuestController extends Controller
      */
     public function show(Guest $guest): View
     {
-        return view('admin.guests.show', compact('guest'));
+        return view('admin.guests.details.index', compact('guest'));
     }
 
     /**
@@ -87,7 +87,7 @@ class GuestController extends Controller
      */
     public function edit(Guest $guest): View
     {
-        return view('admin.guests.edit', [
+        return view('admin.guests.edit.index', [
             'guest' => $guest,
             'documentTypes' => Guest::DOCUMENT_TYPES,
         ]);
@@ -162,7 +162,7 @@ class GuestController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('admin.guests.report', [
+        return view('admin.guests.report.index', [
             'guests' => $guests,
             'filters' => $filters,
             'generatedAt' => now(),
