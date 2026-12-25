@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\User;
+
 test('the application root redirects to the admin dashboard', function () {
     $response = $this->get('/');
 
@@ -7,14 +9,23 @@ test('the application root redirects to the admin dashboard', function () {
 });
 
 test('the admin dashboard renders successfully', function () {
+    $this->actingAs(User::factory()->admin()->make());
+
     $response = $this->get('/admin/dashboard');
 
     $response->assertStatus(200);
     $response->assertSee('Quartos populares');
     $response->assertSee('—');
+    $response->assertSee('Clientes');
+    $response->assertSee('Quartos');
+    $response->assertSee('Tipos de Quarto');
+    $response->assertSee('Listar tipos de quarto');
+    $response->assertSee('Cadastrar tipo de quarto');
 });
 
 test('the dashboard displays the metrics supplied by the view data', function () {
+    $this->actingAs(User::factory()->admin()->make());
+
     $this->view('admin.dashboard.index', [
         'dashboardData' => [
             'totalIncome' => '125 000 Kz',
