@@ -152,19 +152,13 @@ test('client code uses the registration year', function () {
     expect($client->client_code)->toMatch('/^CLI-[A-F0-9]{6}-26$/');
 });
 
-test('legacy client codes gain the registration year during migration', function () {
+test('the clients table defines the client_code column directly in its migration', function () {
     $client = Client::factory()->create([
         'created_at' => Carbon::parse('2026-10-12 09:00:00'),
     ]);
 
-    DB::table('clients')
-        ->where('id', $client->id)
-        ->update(['client_code' => 'CLI-B7D432']);
-
-    $migration = require database_path('migrations/2026_12_22_211812_update_client_code_format_on_clients_table.php');
-    $migration->up();
-
-    expect($client->fresh()->client_code)->toBe('CLI-B7D432-26');
+    expect(Schema::hasColumn('clients', 'client_code'))->toBeTrue()
+        ->and($client->fresh()->client_code)->toMatch('/^CLI-[A-F0-9]{6}-26$/');
 });
 
 test('the database rejects duplicate client codes', function () {
@@ -178,18 +172,6 @@ test('the database rejects duplicate client codes', function () {
         'created_at' => now(),
         'updated_at' => now(),
     ]))->toThrow(QueryException::class);
-});
-
-test('duplicate client-code migration preserves the existing column and codes', function () {
-    $client = Client::factory()->create();
-    $clientCode = $client->client_code;
-    $migration = require database_path('migrations/2026_12_22_212916_add_client_code_to_clients_table--table=clients.php');
-
-    $migration->up();
-    $migration->down();
-
-    expect(Schema::hasColumn('clients', 'client_code'))->toBeTrue()
-        ->and($client->fresh()->client_code)->toBe($clientCode);
 });
 
 test('client report downloads a PDF filtered by registration date', function () {
