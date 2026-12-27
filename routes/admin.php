@@ -6,9 +6,18 @@ use App\Http\Controllers\Admin\GuestController;
 use App\Http\Controllers\Admin\OperationsController;
 use App\Http\Controllers\Admin\PaymentMethodController;
 use App\Http\Controllers\Admin\ProfileController;
+<<<<<<< HEAD
 use App\Http\Controllers\Admin\RoomController;
 use App\Http\Controllers\Admin\RoomTypeController;
 use App\Http\Controllers\Admin\ServiceController;
+=======
+use App\Http\Controllers\Admin\ReservationController;
+use App\Http\Controllers\Admin\RoomTypeController;
+use App\Http\Controllers\Admin\ServiceConsumptionController;
+use App\Http\Controllers\Admin\ServiceController;
+use App\Http\Controllers\ClientController;
+use App\Http\Controllers\RoomController;
+>>>>>>> 42bcb412844b9343fbd974fa383b0d1f0bc42935
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -24,6 +33,15 @@ Route::view('/dashboard', 'admin.dashboard.index')->name('dashboard');
 // Ecrãs operacionais que serão ligados à base de dados nas próximas fases.
 Route::get('reservations', [OperationsController::class, 'reservations'])->name('reservations.index');
 Route::get('checkin', [OperationsController::class, 'checkin'])->name('checkin.index');
+<<<<<<< HEAD
+=======
+Route::get('services', [ServiceConsumptionController::class, 'index'])->name('services.index');
+Route::post('services/catalog', [ServiceController::class, 'store'])->name('services.store');
+Route::post('reservations', [ReservationController::class, 'store'])->name('reservations.store');
+Route::resource('service-consumptions', ServiceConsumptionController::class)
+    ->except(['index'])
+    ->parameters(['service-consumptions' => 'serviceConsumption']);
+>>>>>>> 42bcb412844b9343fbd974fa383b0d1f0bc42935
 Route::get('payments', [OperationsController::class, 'payments'])->name('payments.index');
 Route::get('reports', [OperationsController::class, 'reports'])->name('reports.index');
 Route::get('settings', [OperationsController::class, 'settings'])->name('settings.index');

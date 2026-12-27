@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+<<<<<<< HEAD
 use App\Enums\ReservationSource;
 use App\Enums\ReservationStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -57,12 +58,30 @@ class Reservation extends Model
             'source' => ReservationSource::class,
         ];
     }
+=======
+use Database\Factories\ReservationFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+#[Fillable([
+    'code',
+    'guest_id',
+])]
+class Reservation extends Model
+{
+    /** @use HasFactory<ReservationFactory> */
+    use HasFactory;
+>>>>>>> 42bcb412844b9343fbd974fa383b0d1f0bc42935
 
     public function guest(): BelongsTo
     {
         return $this->belongsTo(Guest::class);
     }
 
+<<<<<<< HEAD
     /**
      * Utilizador que criou a reserva (FK explícita created_by; nullable até Fase 6).
      */
@@ -112,5 +131,10 @@ class Reservation extends Model
     public function invoices(): HasMany
     {
         return $this->hasMany(Invoice::class);
+=======
+    public function serviceConsumptions(): HasMany
+    {
+        return $this->hasMany(ServiceConsumption::class);
+>>>>>>> 42bcb412844b9343fbd974fa383b0d1f0bc42935
     }
 }
