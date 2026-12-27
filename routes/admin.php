@@ -5,7 +5,10 @@ use App\Http\Controllers\Admin\GuestController;
 use App\Http\Controllers\Admin\OperationsController;
 use App\Http\Controllers\Admin\PaymentMethodController;
 use App\Http\Controllers\Admin\ProfileController;
+use App\Http\Controllers\Admin\ReservationController;
 use App\Http\Controllers\Admin\RoomTypeController;
+use App\Http\Controllers\Admin\ServiceConsumptionController;
+use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\RoomController;
 use Illuminate\Support\Facades\Route;
@@ -14,7 +17,12 @@ Route::view('/dashboard', 'admin.dashboard.index')->name('dashboard');
 
 Route::get('reservations', [OperationsController::class, 'reservations'])->name('reservations.index');
 Route::get('checkin', [OperationsController::class, 'checkin'])->name('checkin.index');
-Route::get('services', [OperationsController::class, 'services'])->name('services.index');
+Route::get('services', [ServiceConsumptionController::class, 'index'])->name('services.index');
+Route::post('services/catalog', [ServiceController::class, 'store'])->name('services.store');
+Route::post('reservations', [ReservationController::class, 'store'])->name('reservations.store');
+Route::resource('service-consumptions', ServiceConsumptionController::class)
+    ->except(['index'])
+    ->parameters(['service-consumptions' => 'serviceConsumption']);
 Route::get('payments', [OperationsController::class, 'payments'])->name('payments.index');
 Route::get('reports', [OperationsController::class, 'reports'])->name('reports.index');
 Route::get('settings', [OperationsController::class, 'settings'])->name('settings.index');
