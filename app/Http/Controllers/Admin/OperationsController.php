@@ -3,14 +3,20 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Consumption;
 use App\Models\Employee;
 use App\Models\Guest;
 use App\Models\PaymentMethod;
 use App\Models\Profile;
 use App\Models\Room;
 use App\Models\RoomType;
+use App\Models\Service;
 use Illuminate\View\View;
 
+/**
+ * Controller provisório para os ecrãs que ainda serão convertidos para CRUD completo
+ * nas próximas fases (Reservas, Check-in/Check-out, Pagamentos e Definições).
+ */
 class OperationsController extends Controller
 {
     public function reservations(): View
@@ -23,11 +29,6 @@ class OperationsController extends Controller
         return view('admin.checkin.list.index');
     }
 
-    public function services(): View
-    {
-        return view('admin.services.list.index');
-    }
-
     public function payments(): View
     {
         return view('admin.payments.list.index', [
@@ -35,6 +36,9 @@ class OperationsController extends Controller
         ]);
     }
 
+    /**
+     * Agrega contagens reais da base de dados para o Centro de Relatórios.
+     */
     public function reports(): View
     {
         return view('admin.reports.list.index', [
@@ -43,6 +47,8 @@ class OperationsController extends Controller
                 'roomTypes' => RoomType::query()->count(),
                 'guests' => Guest::query()->count(),
                 'employees' => Employee::query()->count(),
+                'services' => Service::query()->count(),
+                'consumptions' => Consumption::query()->count(),
                 'paymentMethods' => PaymentMethod::query()->count(),
                 'profiles' => Profile::query()->count(),
             ],
