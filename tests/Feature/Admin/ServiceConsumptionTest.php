@@ -2,14 +2,18 @@
 
 use App\Models\Guest;
 use App\Models\Reservation;
+use App\Models\Room;
 use App\Models\Service;
 use App\Models\ServiceConsumption;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-test('services and reservation references can be registered for consumption records', function () {
+test('services and reservations can be registered for consumption records', function () {
+    authenticateAsAdmin($this);
+
     $guest = Guest::factory()->create();
+    $room = Room::factory()->create();
 
     $this->post(route('admin.services.store'), [
         'name' => 'Lavandaria Express',
@@ -17,27 +21,35 @@ test('services and reservation references can be registered for consumption reco
         'unit_price' => '18500.00',
     ])
         ->assertRedirect(route('admin.services.index'))
-        ->assertSessionHas('success', 'Serviço registado com sucesso.');
+        ->assertSessionHas('success', 'Serviço cadastrado com sucesso.');
 
     $service = Service::query()->where('name', 'Lavandaria Express')->firstOrFail();
 
     $this->post(route('admin.reservations.store'), [
         'code' => 'RSV-2040',
         'guest_id' => $guest->id,
+        'room_id' => $room->id,
+        'check_in_date' => now()->addDays(2)->toDateString(),
+        'check_out_date' => now()->addDays(3)->toDateString(),
+        'adults' => 1,
+        'children' => 0,
     ])
-        ->assertRedirect(route('admin.services.index'))
-        ->assertSessionHas('success', 'Reserva registada para associação de consumos.');
+        ->assertRedirect(route('admin.reservations.index'))
+        ->assertSessionHas('success', 'Reserva RSV-2040 criada com sucesso.');
 
     $reservation = Reservation::query()->where('code', 'RSV-2040')->firstOrFail();
 
-    $this->get(route('admin.services.index'))
+    $this->get(route('admin.reservations.index'))
         ->assertOk()
-        ->assertSee($service->name)
         ->assertSee($reservation->code)
-        ->assertSee($guest->name);
+        ->assertSee($guest->name)
+        ->assertSee($room->room_number);
+    $this->assertModelExists($service);
 });
 
 test('a consumption records its applied unit price and displays the related reservation and service', function () {
+    authenticateAsAdmin($this);
+
     $guest = Guest::factory()->create();
     $reservation = Reservation::factory()->for($guest)->create(['code' => 'RSV-2051']);
     $service = Service::factory()->create([
@@ -77,6 +89,8 @@ test('a consumption records its applied unit price and displays the related rese
 });
 
 test('invalid consumption references and quantities are rejected without saving', function () {
+    authenticateAsAdmin($this);
+
     $this->from(route('admin.service-consumptions.create'))
         ->post(route('admin.service-consumptions.store'), [
             'reservation_id' => 999,
@@ -112,6 +126,8 @@ test('invalid consumption references and quantities are rejected without saving'
 });
 
 test('consumptions can be updated and deleted', function () {
+    authenticateAsAdmin($this);
+
     $consumption = ServiceConsumption::factory()->create();
     $reservation = Reservation::factory()->create();
     $service = Service::factory()->create();
@@ -134,4 +150,17 @@ test('consumptions can be updated and deleted', function () {
         ->assertSessionHas('success', 'Consumo eliminado com sucesso.');
 
     $this->assertDatabaseMissing('service_consumptions', ['id' => $consumption->id]);
+});
+
+test('a service with additional consumption records cannot be deleted', function () {
+    authenticateAsAdmin($this);
+
+    $service = Service::factory()->create();
+    ServiceConsumption::factory()->for($service)->create();
+
+    $this->delete(route('admin.services.destroy', $service))
+        ->assertRedirect()
+        ->assertSessionHas('error', 'Não é possível eliminar um serviço que já possui consumos registados.');
+
+    $this->assertModelExists($service);
 });

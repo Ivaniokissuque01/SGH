@@ -10,6 +10,8 @@ use Illuminate\Support\Carbon;
 uses(RefreshDatabase::class);
 
 test('individual guests can be registered and receive a guest code', function () {
+    authenticateAsAdmin($this);
+
     $this->post(route('admin.guests.store'), [
         'type' => GuestType::Individual->value,
         'name' => 'Ana Paula Manuel',
@@ -33,6 +35,8 @@ test('individual guests can be registered and receive a guest code', function ()
 });
 
 test('corporate clients are stored in the unified guests table and require company name and tax id', function () {
+    authenticateAsAdmin($this);
+
     $this->from(route('admin.guests.create'))
         ->post(route('admin.guests.store'), [
             'type' => GuestType::Corporate->value,
@@ -61,6 +65,8 @@ test('corporate clients are stored in the unified guests table and require compa
 });
 
 test('guest reports download a valid PDF and validate date range', function () {
+    authenticateAsAdmin($this);
+
     Guest::factory()->create([
         'name' => 'Beatriz Lopes',
         'document_type' => DocumentType::Bi,

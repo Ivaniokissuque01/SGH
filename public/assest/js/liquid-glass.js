@@ -56,13 +56,11 @@
         /* 2. Global Overlay Helper */
         const overlay = document.getElementById('lg-overlay');
         const cmdDialog = document.getElementById('lg-cmd-dialog');
-        const reservationModal = document.getElementById('lg-reservation-modal');
         const drawer = document.getElementById('lg-drawer');
 
         const closeAllModals = () => {
             overlay?.classList.remove('is-open');
             cmdDialog?.classList.remove('is-open');
-            reservationModal?.classList.remove('is-open');
             drawer?.classList.remove('is-open');
         };
 
@@ -182,89 +180,7 @@
             links[selectedIndex]?.scrollIntoView({ block: 'nearest' });
         });
 
-        /* 4. Frosted "+ Nova Reserva" Modal with Live Kz Calculation */
-        const openReservationModal = () => {
-            closeAllModals();
-            overlay?.classList.add('is-open');
-            reservationModal?.classList.add('is-open');
-            recalculateReservation();
-        };
-
-        document.querySelectorAll('[data-lg-open-reservation]').forEach((btn) => {
-            btn.addEventListener('click', openReservationModal);
-        });
-
-        const resCheckin = document.getElementById('lg-res-checkin');
-        const resCheckout = document.getElementById('lg-res-checkout');
-        const resRoomType = document.getElementById('lg-res-room-type');
-        const resServiceChecks = document.querySelectorAll('.lg-res-service-check');
-        const resNightsOut = document.getElementById('lg-res-nights');
-        const resTotalOut = document.getElementById('lg-res-total');
-        const resForm = document.getElementById('lg-reservation-form');
-
-        const recalculateReservation = () => {
-            if (!resCheckin || !resCheckout || !resRoomType || !resNightsOut || !resTotalOut) {
-                return { nights: 1, total: 0 };
-            }
-
-            const start = new Date(resCheckin.value);
-            const end = new Date(resCheckout.value);
-            let nights = Math.round((end - start) / (1000 * 60 * 60 * 24));
-            if (!Number.isFinite(nights) || nights < 1) {
-                nights = 1;
-            }
-
-            const selectedOption = resRoomType.options[resRoomType.selectedIndex];
-            const rate = Number(selectedOption?.dataset.rate || 0);
-
-            let servicesTotal = 0;
-            resServiceChecks.forEach((checkbox) => {
-                if (checkbox.checked) {
-                    servicesTotal += Number(checkbox.dataset.price || 0);
-                }
-            });
-
-            const total = nights * rate + servicesTotal;
-            resNightsOut.textContent = nights === 1 ? '1 noite' : `${nights} noites`;
-            resTotalOut.textContent = formatKz(total);
-
-            return { nights, total, rate, roomLabel: selectedOption?.textContent?.split('—')[0]?.trim() || 'Quarto' };
-        };
-
-        [resCheckin, resCheckout, resRoomType].forEach((el) => {
-            el?.addEventListener('change', recalculateReservation);
-        });
-        resServiceChecks.forEach((checkbox) => {
-            checkbox.addEventListener('change', recalculateReservation);
-        });
-
-        resForm?.addEventListener('submit', (event) => {
-            event.preventDefault();
-            const guestName = document.getElementById('lg-res-guest')?.value?.trim() || 'Hóspede';
-            const paymentMethod = document.getElementById('lg-res-payment')?.value || 'Multicaixa Express';
-            const calc = recalculateReservation();
-            const code = 'MRD-' + Math.floor(1000 + Math.random() * 9000);
-
-            const customEvent = new CustomEvent('lg:reservation-created', {
-                detail: {
-                    code,
-                    guest: guestName,
-                    roomType: calc.roomLabel,
-                    checkin: resCheckin?.value,
-                    checkout: resCheckout?.value,
-                    nights: calc.nights,
-                    paymentMethod,
-                    total: calc.total,
-                },
-            });
-            document.dispatchEvent(customEvent);
-
-            closeAllModals();
-            resForm.reset();
-            showToast(`Reserva ${code} criada para ${guestName} (${formatKz(calc.total)}).`);
-        });
-
-        /* 5. Right-Hand Glass Slide-Over Drawer Helper */
+        /* 4. Right-Hand Glass Slide-Over Drawer Helper */
         window.lgOpenDrawer = ({ title, subtitle, html }) => {
             closeAllModals();
             const titleEl = document.getElementById('lg-drawer-title');

@@ -21,6 +21,8 @@ class ReservationFactory extends Factory
         return [
             'code' => fake()->unique()->bothify('RSV-######'),
             'guest_id' => Guest::factory(),
+            'check_in_date' => now()->toDateString(),
+            'check_out_date' => now()->addDay()->toDateString(),
         ];
     }
 }

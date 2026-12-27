@@ -2,7 +2,6 @@
 
 namespace Database\Factories;
 
-use App\Models\Profile;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -47,24 +46,9 @@ class UserFactory extends Factory
         ]);
     }
 
-    /**
-     * Atribui o perfil Administrador (substitui a antiga coluna booleana is_admin).
-     */
+    /** Define uma conta activa para testes do painel administrativo. */
     public function admin(): static
     {
-        return $this->state(function (): array {
-            $profile = Profile::query()->firstOrCreate(
-                ['slug' => 'administrador'],
-                [
-                    'name' => 'Administrador',
-                    'description' => 'Acesso total à gestão do sistema, configurações e relatórios.',
-                    'is_system' => true,
-                ],
-            );
-
-            return [
-                'profile_id' => $profile->id,
-            ];
-        });
+        return $this->state(fn (): array => ['is_active' => true]);
     }
 }

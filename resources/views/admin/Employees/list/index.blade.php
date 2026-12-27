@@ -9,13 +9,16 @@
     @if (session('success'))
         <div class="alert alert-success">{{ session('success') }}</div>
     @endif
+    @if (session('error'))
+        <div class="alert alert-danger">{{ session('error') }}</div>
+    @endif
 
     <div class="row mb-4 align-items-center">
         <div class="col-md-7 col-lg-8">
             <form action="{{ route('admin.employees.index') }}" method="GET" role="search">
                 <label class="visually-hidden" for="employee-search">Pesquisar funcionário</label>
                 <div class="input-group">
-                    <input type="search" id="employee-search" name="search" value="{{ $search ?? '' }}" class="form-control" placeholder="Pesquisar por código, nome, cargo, e-mail ou telefone">
+                    <input type="search" id="employee-search" name="search" value="{{ $search ?? '' }}" class="form-control" placeholder="Pesquisar por código, nome, cargo, e-mail da conta ou telefone">
                     <button class="btn btn-primary" type="submit">Pesquisar</button>
                 </div>
             </form>
@@ -74,8 +77,10 @@
                                 </td>
                                 <td>
                                     <div class="fw-semibold">{{ $employee->name }}</div>
-                                    @if ($employee->email)
-                                        <small class="text-muted">{{ $employee->email }}</small>
+                                    @if ($employee->user)
+                                        <small class="text-muted">{{ $employee->user->email }}</small>
+                                    @elseif (auth()->user()->hasPermission('users.manage'))
+                                        <a class="small" href="{{ route('admin.users.create', ['employee_id' => $employee->id]) }}">Criar conta de acesso</a>
                                     @endif
                                 </td>
                                 <td>{{ $employee->role_title ?: '—' }}</td>

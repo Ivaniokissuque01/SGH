@@ -14,25 +14,6 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('reservations', function (Blueprint $table): void {
-            $table->id();
-            $table->string('reservation_code', 25)->nullable()->unique();
-            $table->foreignId('guest_id')->constrained('guests')->restrictOnDelete();
-            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
-            $table->date('check_in_date');
-            $table->date('check_out_date');
-            $table->decimal('discount_amount', 12, 2)->default(0);
-            $table->decimal('tax_amount', 12, 2)->default(0);
-            $table->decimal('total_amount', 12, 2)->default(0);
-            $table->string('status', 30)->default('pending');
-            $table->string('source', 30)->default('reception');
-            $table->text('notes')->nullable();
-            $table->timestamps();
-
-            $table->index(['check_in_date', 'check_out_date']);
-            $table->index('status');
-        });
-
         Schema::create('reservation_rooms', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('reservation_id')->constrained('reservations')->cascadeOnDelete();
@@ -83,6 +64,5 @@ return new class extends Migration
         Schema::dropIfExists('stays');
         Schema::dropIfExists('reservation_guests');
         Schema::dropIfExists('reservation_rooms');
-        Schema::dropIfExists('reservations');
     }
 };

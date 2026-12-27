@@ -14,10 +14,10 @@ use Illuminate\Notifications\Notifiable;
 /**
  * Conta de acesso ao sistema.
  * Normalização:
- * - Não possui mais coluna 'is_admin': o privilégio vem do perfil (profile_id -> profiles.slug).
+ * - O perfil é mantido apenas para compatibilidade com dados antigos e não determina o acesso.
  * - Quando ligado a um employee (employee_id), o nome oficial é lido de employees.name.
  */
-#[Fillable(['profile_id', 'employee_id', 'name', 'email', 'password', 'is_active', 'last_login_at'])]
+#[Fillable(['profile_id', 'employee_id', 'name', 'email', 'password', 'is_active', 'last_login_at', 'password_change_required'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -35,6 +35,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'is_active' => 'boolean',
             'last_login_at' => 'datetime',
+            'password_change_required' => 'boolean',
             'password' => 'hashed',
         ];
     }
@@ -47,24 +48,10 @@ class User extends Authenticatable
         return (string) ($this->employee?->name ?? $this->name ?? $this->email);
     }
 
-    /**
-     * Administrador é determinado exclusivamente pelo perfil atribuído (sem coluna duplicada is_admin).
-     */
-    public function isAdmin(): bool
-    {
-        return $this->profile?->slug === 'administrador';
-    }
-
-    /**
-     * Verifica se o utilizador possui determinada permissão através do perfil (profile_permissions).
-     */
+    /** Temporariamente, todas as contas activas têm o mesmo acesso ao painel. */
     public function hasPermission(string $permission): bool
     {
-        if ($this->isAdmin()) {
-            return true;
-        }
-
-        return $this->profile?->permissions()->where('name', $permission)->exists() ?? false;
+        return $this->is_active;
     }
 
     public function profile(): BelongsTo

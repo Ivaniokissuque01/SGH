@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-<<<<<<< HEAD
 use App\Enums\ReservationStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreServiceRequest;
@@ -10,6 +9,7 @@ use App\Http\Requests\Admin\UpdateServiceRequest;
 use App\Models\Consumption;
 use App\Models\Reservation;
 use App\Models\Service;
+use App\Models\ServiceConsumption;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
@@ -39,7 +39,7 @@ class ServiceController extends Controller
         $filters['category'] = trim($filters['category'] ?? '');
 
         $services = Service::query()
-            ->withCount('consumptions')
+            ->withCount(['consumptions', 'serviceConsumptions'])
             ->when($filters['search'] !== '', function (Builder $query) use ($filters): void {
                 $search = $filters['search'];
                 $query->where(function (Builder $query) use ($search): void {
@@ -69,6 +69,12 @@ class ServiceController extends Controller
         return view('admin.services.list.index', [
             'services' => $services,
             'consumptions' => $consumptions,
+            'serviceConsumptions' => ServiceConsumption::query()
+                ->with(['reservation.guest', 'service'])
+                ->orderByDesc('consumed_at')
+                ->orderByDesc('id')
+                ->paginate(10, ['*'], 'service_consumptions_page')
+                ->withQueryString(),
             'categories' => Service::query()->distinct()->orderBy('category')->pluck('category'),
             'filters' => $filters,
             'totalConsumptionsAmount' => (float) Consumption::query()->selectRaw('COALESCE(SUM(quantity * unit_price), 0) as total')->value('total'),
@@ -82,7 +88,7 @@ class ServiceController extends Controller
     public function create(): View
     {
         return view('admin.services.create.index', [
-            'suggestedCategories' => ['Restauração', 'Transporte', 'Bem-estar', 'Governança', 'Minibar', 'Eventos'],
+            'suggestedCategories' => Service::query()->distinct()->orderBy('category')->pluck('category'),
         ]);
     }
 
@@ -100,46 +106,10 @@ class ServiceController extends Controller
             return back()
                 ->withInput()
                 ->with('error', 'Erro ao cadastrar o serviço.');
-=======
-use App\Http\Controllers\Controller;
-use App\Models\Service;
-use Illuminate\Database\QueryException;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
-
-class ServiceController extends Controller
-{
-    public function store(Request $request): RedirectResponse
-    {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255', Rule::unique('services', 'name')],
-            'category' => ['required', 'string', 'max:100'],
-            'unit_price' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999.99'],
-        ], [
-            'name.required' => 'O nome do serviço é obrigatório.',
-            'name.unique' => 'Já existe um serviço com este nome.',
-            'category.required' => 'A categoria do serviço é obrigatória.',
-            'unit_price.required' => 'O preço do serviço é obrigatório.',
-            'unit_price.numeric' => 'O preço do serviço deve ser numérico.',
-            'unit_price.decimal' => 'O preço do serviço pode ter no máximo duas casas decimais.',
-            'unit_price.min' => 'O preço do serviço não pode ser negativo.',
-            'unit_price.max' => 'O preço do serviço excede o limite permitido.',
-        ]);
-        $validated['active'] = true;
-
-        try {
-            Service::query()->create($validated);
-        } catch (QueryException $exception) {
-            report($exception);
-
-            return back()->withInput()->with('error', 'Erro ao registar o serviço.');
->>>>>>> 42bcb412844b9343fbd974fa383b0d1f0bc42935
         }
 
         return redirect()
             ->route('admin.services.index')
-<<<<<<< HEAD
             ->with('success', 'Serviço cadastrado com sucesso.');
     }
 
@@ -169,7 +139,7 @@ class ServiceController extends Controller
     {
         return view('admin.services.edit.index', [
             'service' => $service,
-            'suggestedCategories' => ['Restauração', 'Transporte', 'Bem-estar', 'Governança', 'Minibar', 'Eventos'],
+            'suggestedCategories' => Service::query()->distinct()->orderBy('category')->pluck('category'),
         ]);
     }
 
@@ -215,7 +185,7 @@ class ServiceController extends Controller
      */
     public function destroy(Service $service): RedirectResponse
     {
-        if ($service->consumptions()->exists()) {
+        if ($service->consumptions()->exists() || $service->serviceConsumptions()->exists()) {
             return back()->with('error', 'Não é possível eliminar um serviço que já possui consumos registados.');
         }
 
@@ -259,8 +229,5 @@ class ServiceController extends Controller
         ])
             ->setPaper('a4', 'landscape')
             ->download('relatorio-servicos.pdf');
-=======
-            ->with('success', 'Serviço registado com sucesso.');
->>>>>>> 42bcb412844b9343fbd974fa383b0d1f0bc42935
     }
 }

@@ -1,12 +1,12 @@
 @extends('layouts.main')
 
-@section('title', 'Relatórios — Hotel Miradouro')
+@section('title', 'Relatórios')
 @section('page_title', 'Relatórios')
 
 @section('content')
     <div class="mb-4">
         <h2 class="mb-1" style="font-size:1.35rem;font-weight:700;letter-spacing:-0.02em;">Centro de Relatórios</h2>
-        <p class="mb-0" style="color:var(--lg-ink-secondary);">Acesso directo aos relatórios PDF operacionais e de gestão do Hotel Miradouro.</p>
+        <p class="mb-0" style="color:var(--lg-ink-secondary);">Acesso directo aos relatórios PDF operacionais e de gestão.</p>
     </div>
 
     <div class="row g-3">
@@ -19,7 +19,6 @@
                 ['title' => 'Relatório de Serviços (PDF)', 'desc' => 'Catálogo de serviços adicionais, categorias e tarifas.', 'count' => $counts['services'], 'url' => route('admin.services.report')],
                 ['title' => 'Relatório de Consumos (PDF)', 'desc' => 'Consumos lançados nas contas das reservas.', 'count' => $counts['consumptions'], 'url' => route('admin.consumptions.report')],
                 ['title' => 'Relatório de Métodos de Pagamento (PDF)', 'desc' => 'Meios de pagamento activos e inactivos configurados.', 'count' => $counts['paymentMethods'], 'url' => route('admin.payment-methods.report')],
-                ['title' => 'Relatório de Perfis de Acesso (PDF)', 'desc' => 'Perfis operacionais e permissões associadas.', 'count' => $counts['profiles'], 'url' => route('admin.profiles.report')],
             ];
         @endphp
 

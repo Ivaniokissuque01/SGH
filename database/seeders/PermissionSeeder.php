@@ -30,6 +30,7 @@ class PermissionSeeder extends Seeder
             ['name' => 'maintenance.manage', 'module' => 'operations', 'description' => 'Gerir ordens de manutenção'],
             ['name' => 'reports.view', 'module' => 'reports', 'description' => 'Gerar e exportar relatórios PDF'],
             ['name' => 'profiles.manage', 'module' => 'system', 'description' => 'Gerir perfis e permissões'],
+            ['name' => 'users.manage', 'module' => 'system', 'description' => 'Gerir contas de acesso'],
             ['name' => 'settings.manage', 'module' => 'system', 'description' => 'Gerir definições do hotel'],
             ['name' => 'activity-logs.view', 'module' => 'system', 'description' => 'Consultar registo de auditoria'],
         ];

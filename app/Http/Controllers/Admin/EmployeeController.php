@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -22,12 +23,14 @@ class EmployeeController extends Controller
         $search = trim((string) $request->input('search', ''));
 
         $employees = Employee::query()
+            ->with('user:id,employee_id,email')
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $query->where(function (Builder $query) use ($search): void {
                     $query->where('employee_code', 'like', "%{$search}%")
                         ->orWhere('name', 'like', "%{$search}%")
                         ->orWhere('role_title', 'like', "%{$search}%")
-                        ->orWhere('phone', 'like', "%{$search}%");
+                        ->orWhere('phone', 'like', "%{$search}%")
+                        ->orWhereHas('user', fn (Builder $userQuery) => $userQuery->where('email', 'like', "%{$search}%"));
                 });
             })
             ->latest()
@@ -61,11 +64,15 @@ class EmployeeController extends Controller
 
     public function show(Employee $employee): View
     {
+        $employee->load('user:id,employee_id,email');
+
         return view('admin.employees.details.index', compact('employee'));
     }
 
     public function edit(Employee $employee): View
     {
+        $employee->load('user:id,employee_id,email');
+
         return view('admin.employees.edit.index', [
             'employee' => $employee,
             'statuses' => EntityStatus::cases(),
@@ -75,19 +82,25 @@ class EmployeeController extends Controller
     public function update(UpdateEmployeeRequest $request, Employee $employee): RedirectResponse
     {
         $data = $request->validated();
+        $newImageWasUploaded = $request->hasFile('image');
+        $oldImage = $employee->image;
 
-        if ($request->hasFile('image')) {
-            $oldImage = $employee->image;
+        if ($newImageWasUploaded) {
             $data['image'] = $request->file('image')->store('employees', 'public');
-
-            $employee->update($data);
-
-            if ($oldImage !== null) {
-                Storage::disk('public')->delete($oldImage);
-            }
         } else {
             unset($data['image']);
+        }
+
+        DB::transaction(function () use ($data, $employee): void {
             $employee->update($data);
+
+            if ($employee->status === EntityStatus::Inactive) {
+                $employee->user()->update(['is_active' => false]);
+            }
+        });
+
+        if ($newImageWasUploaded && $oldImage !== null) {
+            Storage::disk('public')->delete($oldImage);
         }
 
         return redirect()
@@ -101,7 +114,13 @@ class EmployeeController extends Controller
             ? EntityStatus::Inactive
             : EntityStatus::Active;
 
-        $employee->update(['status' => $newStatus]);
+        DB::transaction(function () use ($employee, $newStatus): void {
+            $employee->update(['status' => $newStatus]);
+
+            if ($newStatus === EntityStatus::Inactive) {
+                $employee->user()->update(['is_active' => false]);
+            }
+        });
 
         return back()->with('success', 'Estado do funcionário alterado!');
     }
@@ -118,11 +137,13 @@ class EmployeeController extends Controller
         $search = trim((string) $request->input('search', ''));
 
         $employees = Employee::query()
+            ->with('user:id,employee_id,email')
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $query->where(function (Builder $query) use ($search): void {
                     $query->where('employee_code', 'like', "%{$search}%")
                         ->orWhere('name', 'like', "%{$search}%")
-                        ->orWhere('phone', 'like', "%{$search}%");
+                        ->orWhere('phone', 'like', "%{$search}%")
+                        ->orWhereHas('user', fn (Builder $userQuery) => $userQuery->where('email', 'like', "%{$search}%"));
                 });
             })
             ->when($filters['start_date'] ?? null, fn (Builder $query, string $startDate) => $query->whereDate('admission_date', '>=', $startDate))

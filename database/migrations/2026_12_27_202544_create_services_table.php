@@ -13,10 +13,13 @@ return new class extends Migration
     {
         Schema::create('services', function (Blueprint $table) {
             $table->id();
+            $table->string('service_code', 20)->nullable()->unique();
             $table->string('name')->unique();
             $table->string('category', 100);
             $table->decimal('unit_price', 12, 2);
+            $table->boolean('is_taxable')->default(true);
             $table->boolean('active')->default(true);
+            $table->text('description')->nullable();
             $table->timestamps();
         });
     }

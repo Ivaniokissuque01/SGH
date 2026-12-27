@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Hotel Miradouro — Sistema de Gestão Hoteleira (Luanda, Angola)">
-    <title>@yield('title', 'Hotel Miradouro — Gestão Hoteleira')</title>
+    <meta name="description" content="{{ $hotelSettings['name'] }} — Sistema de Gestão Hoteleira">
+    <title>@yield('title', $hotelSettings['name'].' — Gestão Hoteleira')</title>
     <link rel="shortcut icon" type="image/png" href="{{ asset('assest/images/favicon.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,96 +46,8 @@
         <div id="lg-cmd-results" class="lg-cmd-results"></div>
         <div class="lg-cmd-footer">
             <span>Navegar com <span class="lg-kbd">↑</span> <span class="lg-kbd">↓</span> · Abrir com <span class="lg-kbd">Enter</span></span>
-            <span class="lg-mono">Hotel Miradouro · Luanda</span>
+            <span class="lg-mono">{{ $hotelSettings['name'] }} · Luanda</span>
         </div>
-    </div>
-
-    {{-- Frosted Glass "+ Nova Reserva" Modal --}}
-    <div id="lg-reservation-modal" class="lg-modal" role="dialog" aria-modal="true" aria-labelledby="lg-reservation-modal-title">
-        <div class="lg-modal-header">
-            <div>
-                <h4 id="lg-reservation-modal-title" class="mb-0" style="font-size:1.05rem;font-weight:650;">Nova Reserva</h4>
-                <small style="color:var(--lg-ink-muted);">Cálculo automático em Kwanzas (Kz) · Hotel Miradouro</small>
-            </div>
-            <button type="button" class="lg-icon-btn" data-lg-close aria-label="Fechar janela">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
-                </svg>
-            </button>
-        </div>
-        <form id="lg-reservation-form">
-            <div class="lg-modal-body">
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <label for="lg-res-guest" class="form-label">Nome do Hóspede</label>
-                        <input id="lg-res-guest" type="text" class="form-control" placeholder="Ex.: Manuel Domingos Kiluanje" required>
-                    </div>
-                    <div class="col-md-6">
-                        <label for="lg-res-doc" class="form-label">Documento (BI / Passaporte)</label>
-                        <input id="lg-res-doc" type="text" class="form-control lg-mono" placeholder="004819204LA042" required>
-                    </div>
-                    <div class="col-md-6">
-                        <label for="lg-res-room-type" class="form-label">Categoria de Quarto</label>
-                        <select id="lg-res-room-type" class="form-select" required>
-                            <option value="standard" data-rate="95000">Standard — 95.000 Kz / noite</option>
-                            <option value="deluxe" data-rate="145000" selected>Deluxe Vista Baía — 145.000 Kz / noite</option>
-                            <option value="executive" data-rate="230000">Suite Executiva — 230.000 Kz / noite</option>
-                            <option value="presidential" data-rate="420000">Suite Presidencial — 420.000 Kz / noite</option>
-                        </select>
-                    </div>
-                    <div class="col-md-6">
-                        <label for="lg-res-payment" class="form-label">Método de Pagamento</label>
-                        <select id="lg-res-payment" class="form-select" required>
-                            <option value="Multicaixa Express">Multicaixa Express</option>
-                            <option value="TPA">TPA (Multicaixa)</option>
-                            <option value="Transferência">Transferência Bancária</option>
-                            <option value="Dinheiro">Dinheiro (Kz)</option>
-                        </select>
-                    </div>
-                    <div class="col-md-6">
-                        <label for="lg-res-checkin" class="form-label">Data de Check-in</label>
-                        <input id="lg-res-checkin" type="date" class="form-control lg-mono" value="{{ now()->format('Y-m-d') }}" required>
-                    </div>
-                    <div class="col-md-6">
-                        <label for="lg-res-checkout" class="form-label">Data de Check-out</label>
-                        <input id="lg-res-checkout" type="date" class="form-control lg-mono" value="{{ now()->addDays(2)->format('Y-m-d') }}" required>
-                    </div>
-                    <div class="col-12">
-                        <span class="form-label d-block">Serviços Opcionais</span>
-                        <div class="d-flex flex-wrap gap-3">
-                            <label class="d-inline-flex align-items-center gap-2" style="font-size:0.84rem;cursor:pointer;">
-                                <input type="checkbox" class="lg-res-service-check" data-price="35000">
-                                <span>Transfer Aeroporto (<span class="lg-mono">35.000 Kz</span>)</span>
-                            </label>
-                            <label class="d-inline-flex align-items-center gap-2" style="font-size:0.84rem;cursor:pointer;">
-                                <input type="checkbox" class="lg-res-service-check" data-price="25000">
-                                <span>Pequeno-almoço Executivo (<span class="lg-mono">25.000 Kz</span>)</span>
-                            </label>
-                            <label class="d-inline-flex align-items-center gap-2" style="font-size:0.84rem;cursor:pointer;">
-                                <input type="checkbox" class="lg-res-service-check" data-price="45000">
-                                <span>Acesso Spa Miradouro (<span class="lg-mono">45.000 Kz</span>)</span>
-                            </label>
-                        </div>
-                    </div>
-                    <div class="col-12">
-                        <div class="lg-summary-box">
-                            <div>
-                                <div style="font-size:0.74rem;color:var(--lg-ink-muted);text-transform:uppercase;letter-spacing:0.06em;">Estadia Estimada</div>
-                                <div id="lg-res-nights" class="lg-mono" style="font-weight:600;font-size:0.95rem;">2 noites</div>
-                            </div>
-                            <div class="text-end">
-                                <div style="font-size:0.74rem;color:var(--lg-ink-muted);text-transform:uppercase;letter-spacing:0.06em;">Total Previsto</div>
-                                <div id="lg-res-total" class="lg-mono" style="font-weight:700;font-size:1.25rem;color:var(--lg-ink);">290.000 Kz</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="lg-modal-footer">
-                <button type="button" class="btn btn-secondary" data-lg-close>Cancelar</button>
-                <button type="submit" class="btn btn-primary">Confirmar Reserva</button>
-            </div>
-        </form>
     </div>
 
     {{-- Right-Hand Glass Slide-Over Drawer --}}
@@ -159,21 +71,46 @@
 
     <script>
         window.lgCommandItems = [
-            { title: 'Painel Principal', subtitle: 'Visão geral, KPIs e movimentos do dia', category: 'Visão Geral', url: @json(route('admin.dashboard')) },
-            { title: 'Mapa de Quartos', subtitle: 'Estado dos quartos por piso e disponibilidade', category: 'Operações', url: @json(route('admin.rooms.index')) },
-            { title: 'Tipos de Quarto', subtitle: 'Standard, Deluxe Vista Baía, Suites e tarifas', category: 'Operações', url: @json(route('admin.room-types.index')) },
-            { title: 'Reservas', subtitle: 'Lista de reservas, filtros e nova reserva', category: 'Operações', url: @json(route('admin.reservations.index')) },
-            { title: 'Check-in / Check-out', subtitle: 'Chegadas, partidas e recepção do dia', category: 'Operações', url: @json(route('admin.checkin.index')) },
-            { title: 'Serviços & Consumos', subtitle: 'Restaurante, Spa, Transfer e consumos em quarto', category: 'Operações', url: @json(route('admin.services.index')) },
-            { title: 'Hóspedes & Clientes', subtitle: 'Particulares, empresas, BI/Passaporte e NIF', category: 'Clientes', url: @json(route('admin.guests.index')) },
-            { title: 'Funcionários', subtitle: 'Equipa do Hotel Miradouro e turnos', category: 'Equipa', url: @json(route('admin.employees.index')) },
-            { title: 'Pagamentos & Facturas', subtitle: 'Multicaixa Express, TPA, Transferência e Dinheiro', category: 'Financeiro', url: @json(route('admin.payments.index')) },
-            { title: 'Métodos de Pagamento', subtitle: 'Configuração de meios de pagamento aceites', category: 'Financeiro', url: @json(route('admin.payment-methods.index')) },
-            { title: 'Relatórios', subtitle: 'Centro de relatórios operacionais e financeiros', category: 'Financeiro', url: @json(route('admin.reports.index')) },
-            { title: 'Definições & Perfil', subtitle: 'Configuração da unidade Hotel Miradouro', category: 'Sistema', url: @json(route('admin.settings.index')) },
-            { title: 'Perfis de Acesso', subtitle: 'Perfis operacionais dos utilizadores', category: 'Sistema', url: @json(route('admin.profiles.index')) },
-            { title: 'Quarto 402 · Deluxe Vista Baía', subtitle: 'Ocupado · Dra. Esperança Tchindombe', category: 'Quarto', url: @json(route('admin.rooms.index')) },
-            { title: 'Quarto 501 · Suite Presidencial', subtitle: 'Disponível · 420.000 Kz / noite', category: 'Quarto', url: @json(route('admin.rooms.index')) }
+            @if (auth()->user()->hasPermission('dashboard.view'))
+                { title: 'Painel Principal', subtitle: 'Visão geral, KPIs e movimentos do dia', category: 'Visão Geral', url: @json(route('admin.dashboard')) },
+            @endif
+            @if (auth()->user()->hasPermission('rooms.manage'))
+                { title: 'Mapa de Quartos', subtitle: 'Estado dos quartos por piso e disponibilidade', category: 'Operações', url: @json(route('admin.rooms.index')) },
+            @endif
+            @if (auth()->user()->hasPermission('room-types.manage'))
+                { title: 'Tipos de Quarto', subtitle: 'Standard, Deluxe Vista Baía, Suites e tarifas', category: 'Operações', url: @json(route('admin.room-types.index')) },
+            @endif
+            @if (auth()->user()->hasPermission('reservations.manage'))
+                { title: 'Reservas', subtitle: 'Lista de reservas, filtros e nova reserva', category: 'Operações', url: @json(route('admin.reservations.index')) },
+            @endif
+            @if (auth()->user()->hasPermission('stays.manage'))
+                { title: 'Check-in / Check-out', subtitle: 'Chegadas, partidas e recepção do dia', category: 'Operações', url: @json(route('admin.checkin.index')) },
+            @endif
+            @if (auth()->user()->hasPermission('services.manage'))
+                { title: 'Serviços & Consumos', subtitle: 'Restaurante, Spa, Transfer e consumos em quarto', category: 'Operações', url: @json(route('admin.services.index')) },
+            @endif
+            @if (auth()->user()->hasPermission('guests.manage'))
+                { title: 'Hóspedes & Clientes', subtitle: 'Particulares, empresas, BI/Passaporte e NIF', category: 'Clientes', url: @json(route('admin.guests.index')) },
+            @endif
+            @if (auth()->user()->hasPermission('employees.manage'))
+                { title: 'Funcionários', subtitle: 'Equipa de ' + @json($hotelSettings['name']), category: 'Equipa', url: @json(route('admin.employees.index')) },
+            @endif
+            @if (auth()->user()->hasPermission('payments.manage'))
+                { title: 'Pagamentos & Facturas', subtitle: 'Multicaixa Express, TPA, Transferência e Dinheiro', category: 'Financeiro', url: @json(route('admin.payments.index')) },
+                { title: 'Métodos de Pagamento', subtitle: 'Configuração de meios de pagamento aceites', category: 'Financeiro', url: @json(route('admin.payment-methods.index')) },
+            @endif
+            @if (auth()->user()->hasPermission('reports.view'))
+                { title: 'Relatórios', subtitle: 'Centro de relatórios operacionais e financeiros', category: 'Financeiro', url: @json(route('admin.reports.index')) },
+            @endif
+            @if (auth()->user()->hasPermission('settings.manage'))
+                { title: 'Definições', subtitle: 'Configuração da unidade ' + @json($hotelSettings['name']), category: 'Sistema', url: @json(route('admin.settings.index')) },
+            @endif
+            @if (auth()->user()->hasPermission('users.manage'))
+                { title: 'Contas de Acesso', subtitle: 'Criar e gerir contas de utilizadores', category: 'Sistema', url: @json(route('admin.users.index')) },
+            @endif
+            @foreach ($commandPaletteRecords as $item)
+                { title: @json($item['title']), subtitle: @json($item['subtitle']), category: @json($item['category']), url: @json($item['url']) },
+            @endforeach
         ];
     </script>
     <script src="{{ asset('assest/vendor/global/global.min.js') }}"></script>

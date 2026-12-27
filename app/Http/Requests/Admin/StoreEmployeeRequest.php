@@ -37,8 +37,6 @@ class StoreEmployeeRequest extends FormRequest
         return [
             'name.required' => 'O nome completo é obrigatório.',
             'phone.required' => 'O telefone é obrigatório.',
-            'email.email' => 'Indique um endereço de e-mail válido.',
-            'email.unique' => 'Já existe um funcionário com este e-mail.',
             'admission_date.required' => 'A data de admissão é obrigatória.',
             'admission_date.date' => 'A data de admissão é inválida.',
             'status.in' => 'O estado seleccionado é inválido.',

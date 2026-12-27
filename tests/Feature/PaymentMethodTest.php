@@ -7,6 +7,8 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 uses(RefreshDatabase::class);
 
 test('payment methods can be created with code and requires_reference flag', function () {
+    authenticateAsAdmin($this);
+
     $this->post(route('admin.payment-methods.store'), [
         'name' => 'Multicaixa Express',
         'code' => 'multicaixa_express',
@@ -24,6 +26,8 @@ test('payment methods can be created with code and requires_reference flag', fun
 });
 
 test('payment method seeder is idempotent and report downloads valid PDF', function () {
+    authenticateAsAdmin($this);
+
     $this->seed(PaymentMethodSeeder::class);
     $this->seed(PaymentMethodSeeder::class);
 

@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\Storage;
 uses(RefreshDatabase::class);
 
 test('the room grid shows a friendly message when no rooms exist', function () {
+    authenticateAsAdmin($this);
+
     $this->get(route('admin.rooms.index'))
         ->assertOk()
         ->assertSee('Ainda não existem quartos registados.')
@@ -23,6 +25,8 @@ test('the room grid shows a friendly message when no rooms exist', function () {
 });
 
 test('a newly registered room receives a code, links to room type and defaults to available', function () {
+    authenticateAsAdmin($this);
+
     $roomType = RoomType::factory()->create([
         'name' => 'Deluxe',
         'price_per_night' => '25000.00',
@@ -87,6 +91,8 @@ test('the database enforces unique room codes and room numbers', function () {
 });
 
 test('room images are stored on the public disk and invalid uploads are rejected', function () {
+    authenticateAsAdmin($this);
+
     Storage::fake('public');
     $roomType = RoomType::factory()->create();
 
@@ -118,6 +124,8 @@ test('room images are stored on the public disk and invalid uploads are rejected
 });
 
 test('editing a room updates its type override and preserves its code', function () {
+    authenticateAsAdmin($this);
+
     $suite = RoomType::factory()->create(['name' => 'Suite', 'price_per_night' => '50000.00']);
     $room = Room::factory()->create([
         'created_at' => Carbon::parse('2026-10-12 09:00:00'),
@@ -144,6 +152,8 @@ test('editing a room updates its type override and preserves its code', function
 });
 
 test('room status can be changed and rooms can be deactivated without deleting', function () {
+    authenticateAsAdmin($this);
+
     $room = Room::factory()->create();
 
     $this->patch(route('admin.rooms.status', $room), [
@@ -160,6 +170,8 @@ test('room status can be changed and rooms can be deactivated without deleting',
 });
 
 test('room reports download valid PDFs and filter by room type and status', function () {
+    authenticateAsAdmin($this);
+
     $suite = RoomType::factory()->create(['name' => 'Suite']);
     $standard = RoomType::factory()->create(['name' => 'Standard']);
 
@@ -204,6 +216,8 @@ test('room reports download valid PDFs and filter by room type and status', func
 });
 
 test('a room type with associated rooms cannot be deleted', function () {
+    authenticateAsAdmin($this);
+
     $roomType = RoomType::factory()->create();
     Room::factory()->create(['room_type_id' => $roomType->id]);
 

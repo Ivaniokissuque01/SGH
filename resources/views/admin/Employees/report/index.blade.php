@@ -23,7 +23,7 @@
                     <td>{{ $employee->name }}</td>
                     <td>{{ $employee->role_title ?: '—' }}</td>
                     <td>{{ $employee->phone ?: '—' }}</td>
-                    <td>{{ $employee->email ?: '—' }}</td>
+                    <td>{{ $employee->user?->email ?? 'Sem conta de acesso' }}</td>
                     <td>{{ $employee->admission_date?->format('d/m/Y') ?? '—' }}</td>
                     <td>{{ $employee->status->label() }}</td>
                 </tr>

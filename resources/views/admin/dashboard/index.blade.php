@@ -1,59 +1,37 @@
 @extends('layouts.main')
 
-@section('title', 'Painel Principal — Hotel Miradouro')
+@section('title', 'Painel Principal')
 @section('page_title', 'Painel Principal')
 
 @section('content')
     @php
         $hour = (int) now()->format('H');
         $greeting = $hour < 12 ? 'Bom dia' : ($hour < 19 ? 'Boa tarde' : 'Boa noite');
-
-        $arrivals = [
-            ['code' => 'MRD-2051', 'guest' => 'Eng.º Mateus Kassoma', 'doc' => '004819204LA042', 'room' => '501', 'type' => 'Suite Presidencial', 'time' => '14:30', 'amount' => '840.000 Kz', 'status' => 'Confirmada'],
-            ['code' => 'MRD-2052', 'guest' => 'Dra. Esperança Tchindombe', 'doc' => '005129384BA031', 'room' => '402', 'type' => 'Deluxe Vista Baía', 'time' => '15:00', 'amount' => '435.000 Kz', 'status' => 'Pendente'],
-            ['code' => 'MRD-2053', 'guest' => 'João Paulo Ndalu', 'doc' => 'N1849203', 'room' => '214', 'type' => 'Standard', 'time' => '16:15', 'amount' => '190.000 Kz', 'status' => 'Confirmada'],
-        ];
-
-        $departures = [
-            ['code' => 'MRD-2019', 'guest' => 'Carla Sofia Benguela', 'doc' => '003912847LA019', 'room' => '308', 'type' => 'Suite Executiva', 'time' => '11:00', 'amount' => '690.000 Kz', 'status' => 'Pago'],
-            ['code' => 'MRD-2024', 'guest' => 'António Sebastião Kiala', 'doc' => '006745120LA045', 'room' => '206', 'type' => 'Deluxe Vista Baía', 'time' => '12:00', 'amount' => '290.000 Kz', 'status' => 'Pendente'],
-        ];
-
-        $inHouse = [
-            ['code' => 'MRD-2040', 'guest' => 'Beatriz Lukamba', 'doc' => '007128945LA041', 'room' => '405', 'type' => 'Suite Executiva', 'time' => 'Até 28/12', 'amount' => '920.000 Kz', 'status' => 'Em Estadia'],
-            ['code' => 'MRD-2044', 'guest' => 'Henrique Mavinga', 'doc' => '002918472LA022', 'room' => '302', 'type' => 'Deluxe Vista Baía', 'time' => 'Até 27/12', 'amount' => '580.000 Kz', 'status' => 'Em Estadia'],
-            ['code' => 'MRD-2048', 'guest' => 'Isabel Chivukuvuku', 'doc' => 'N0928374', 'room' => '112', 'type' => 'Standard', 'time' => 'Até 26/12', 'amount' => '285.000 Kz', 'status' => 'Em Estadia'],
-        ];
-
-        $occupancyByCategory = [
-            ['name' => 'Suite Presidencial', 'rate' => '420.000 Kz / noite', 'occupied' => 3, 'total' => 4, 'pct' => 75],
-            ['name' => 'Suite Executiva', 'rate' => '230.000 Kz / noite', 'occupied' => 11, 'total' => 14, 'pct' => 79],
-            ['name' => 'Deluxe Vista Baía', 'rate' => '145.000 Kz / noite', 'occupied' => 22, 'total' => 26, 'pct' => 85],
-            ['name' => 'Standard', 'rate' => '95.000 Kz / noite', 'occupied' => 18, 'total' => 24, 'pct' => 75],
-        ];
     @endphp
 
     {{-- Greeting & Primary Operational Action --}}
     <section class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
         <div>
             <p class="mb-1" style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--lg-gold);font-weight:600;">
-                Hotel Miradouro · Marginal de Luanda
+                Resumo operacional de hoje
             </p>
             <h2 class="mb-1" style="font-size:1.55rem;font-weight:700;letter-spacing:-0.025em;">
-                {{ $greeting }}, Direcção Operacional
+                {{ $greeting }}, {{ auth()->user()->display_name }}
             </h2>
             <p class="mb-0" style="color:var(--lg-ink-secondary);font-size:0.9rem;">
-                Resumo do dia: <span class="lg-mono" style="font-weight:600;color:var(--lg-ink);">79%</span> de ocupação,
-                <span class="lg-mono" style="font-weight:600;color:var(--lg-ink);">3</span> chegadas previstas e
-                <span class="lg-mono" style="font-weight:600;color:var(--lg-ink);">2</span> partidas agendadas.
+                Resumo do dia: <span class="lg-mono" style="font-weight:600;color:var(--lg-ink);">{{ $dashboardData['occupancyRate'] }}</span> de ocupação,
+                <span class="lg-mono" style="font-weight:600;color:var(--lg-ink);">{{ $arrivals->count() }}</span> chegadas previstas e
+                <span class="lg-mono" style="font-weight:600;color:var(--lg-ink);">{{ $departures->count() }}</span> partidas agendadas.
             </p>
         </div>
 
         <div class="d-flex flex-wrap gap-2">
-            <a href="{{ route('admin.rooms.index') }}" class="btn btn-secondary">Mapa de Quartos</a>
-            <button type="button" class="btn btn-primary" data-lg-open-reservation>
-                + Nova Reserva
-            </button>
+            @if (auth()->user()->hasPermission('rooms.manage'))
+                <a href="{{ route('admin.rooms.index') }}" class="btn btn-secondary">Mapa de Quartos</a>
+            @endif
+            @if (auth()->user()->hasPermission('reservations.manage'))
+                <a href="{{ route('admin.reservations.index') }}#new-reservation" class="btn btn-primary">+ Nova Reserva</a>
+            @endif
         </div>
     </section>
 
@@ -68,10 +46,10 @@
                     </svg>
                 </span>
             </div>
-            <h3 class="lg-kpi-value lg-mono">{{ $dashboardData['occupancyRate'] ?? '79,4%' }}</h3>
+            <h3 class="lg-kpi-value lg-mono">{{ $dashboardData['occupancyRate'] }}</h3>
             <div class="lg-kpi-meta">
-                <span>Face à semana anterior</span>
-                <span class="lg-pill lg-pill-emerald lg-mono">{{ $dashboardData['newGuestsChange'] ?? '—' }}</span>
+                <span>Quartos ocupados</span>
+                <span class="lg-pill lg-pill-emerald lg-mono">{{ $occupiedRooms }}/{{ $totalRooms }}</span>
             </div>
         </article>
 
@@ -84,10 +62,10 @@
                     </svg>
                 </span>
             </div>
-            <h3 class="lg-kpi-value lg-mono">{{ $dashboardData['totalRooms'] ?? '—' }}</h3>
+            <h3 class="lg-kpi-value lg-mono">{{ $dashboardData['availableRooms'] }}</h3>
             <div class="lg-kpi-meta">
                 <span>Prontos para check-in</span>
-                <span class="lg-mono" style="color:var(--lg-ink);font-weight:600;">{{ $dashboardData['availableRooms'] ?? '14' }} livres</span>
+                <span class="lg-mono" style="color:var(--lg-ink);font-weight:600;">{{ $dashboardData['totalRooms'] }} quartos activos</span>
             </div>
         </article>
 
@@ -100,10 +78,10 @@
                     </svg>
                 </span>
             </div>
-            <h3 class="lg-kpi-value lg-mono">{{ $dashboardData['newGuests'] ?? '—' }}</h3>
+            <h3 class="lg-kpi-value lg-mono">{{ $dashboardData['todayMovements'] }}</h3>
             <div class="lg-kpi-meta">
-                <span>Entradas: <strong class="lg-mono">{{ $dashboardData['checkIns'] ?? '—' }}</strong></span>
-                <span>Saídas: <strong class="lg-mono">{{ $dashboardData['checkOuts'] ?? '—' }}</strong></span>
+                <span>Entradas: <strong class="lg-mono">{{ $dashboardData['checkIns'] }}</strong></span>
+                <span>Saídas: <strong class="lg-mono">{{ $dashboardData['checkOuts'] }}</strong></span>
             </div>
         </article>
 
@@ -116,10 +94,10 @@
                     </svg>
                 </span>
             </div>
-            <h3 class="lg-kpi-value lg-mono">{{ $dashboardData['totalIncome'] ?? '—' }}</h3>
+            <h3 class="lg-kpi-value lg-mono">{{ $dashboardData['totalIncome'] }}</h3>
             <div class="lg-kpi-meta">
-                <span>Receita acumulada</span>
-                <span class="lg-pill lg-pill-gold lg-mono">14.850.000 Kz</span>
+                <span>Receita recebida no mês</span>
+                <span class="lg-pill lg-pill-gold lg-mono">{{ now()->format('m/Y') }}</span>
             </div>
         </article>
     </section>
@@ -147,11 +125,13 @@
                     <h3 class="card-title mb-0">Ocupação por Tipo de Quarto</h3>
                     <small style="color:var(--lg-ink-muted);">Distribuição actual por categoria</small>
                 </div>
-                <a href="{{ route('admin.room-types.index') }}" class="btn btn-secondary btn-sm">Gerir</a>
+                @if (auth()->user()->hasPermission('room-types.manage'))
+                    <a href="{{ route('admin.room-types.index') }}" class="btn btn-secondary btn-sm">Gerir</a>
+                @endif
             </div>
             <div class="card-body d-flex flex-column justify-content-between">
                 <div>
-                    @foreach ($occupancyByCategory as $category)
+                    @forelse ($occupancyByCategory as $category)
                         <div class="lg-occupancy-row">
                             <div class="d-flex justify-content-between align-items-baseline gap-2">
                                 <div>
@@ -166,11 +146,13 @@
                                 <div class="lg-progress-fill" style="width: {{ $category['pct'] }}%;"></div>
                             </div>
                         </div>
-                    @endforeach
+                    @empty
+                        <p class="mb-0 text-muted">Ainda não existem tipos de quarto activos.</p>
+                    @endforelse
                 </div>
                 <div class="pt-3 mt-3 border-top d-flex justify-content-between align-items-center" style="font-size:0.8rem;color:var(--lg-ink-muted);">
                     <span>Total de quartos ocupados</span>
-                    <strong class="lg-mono" style="color:var(--lg-ink);">54 / 68 quartos</strong>
+                    <strong class="lg-mono" style="color:var(--lg-ink);">{{ $occupiedRooms }} / {{ $totalRooms }} quartos</strong>
                 </div>
             </div>
         </div>
@@ -203,33 +185,29 @@
                             <th>Hora Prevista</th>
                             <th>Total</th>
                             <th>Estado</th>
-                            <th class="text-end">Acções</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach ($arrivals as $item)
+                        @forelse ($arrivals as $item)
                             <tr>
                                 <td class="lg-mono" style="font-weight:600;">{{ $item['code'] }}</td>
                                 <td>
                                     <div style="font-weight:600;">{{ $item['guest'] }}</div>
-                                    <div class="lg-mono" style="font-size:0.75rem;color:var(--lg-ink-muted);">{{ $item['doc'] }}</div>
+                                    <div class="lg-mono" style="font-size:0.75rem;color:var(--lg-ink-muted);">{{ $item['document'] }}</div>
                                 </td>
                                 <td>
                                     <span class="lg-mono" style="font-weight:600;">{{ $item['room'] }}</span>
-                                    <span style="color:var(--lg-ink-muted);font-size:0.8rem;">· {{ $item['type'] }}</span>
+                                    <span style="color:var(--lg-ink-muted);font-size:0.8rem;">· {{ $item['room_type'] }}</span>
                                 </td>
                                 <td class="lg-mono">{{ $item['time'] }}</td>
                                 <td class="lg-mono" style="font-weight:600;">{{ $item['amount'] }}</td>
                                 <td>
-                                    <span class="lg-pill {{ $item['status'] === 'Confirmada' ? 'lg-pill-emerald' : 'lg-pill-amber' }}">{{ $item['status'] }}</span>
-                                </td>
-                                <td class="text-end">
-                                    <button type="button" class="btn btn-primary btn-sm" onclick="window.lgShowToast('Check-in registado para {{ $item['guest'] }} (Quarto {{ $item['room'] }}).')">
-                                        Efectuar Check-in
-                                    </button>
+                                    <span class="lg-pill {{ $item['status_value'] === \App\Enums\ReservationStatus::Confirmed->value ? 'lg-pill-emerald' : 'lg-pill-amber' }}">{{ $item['status'] }}</span>
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr><td colspan="6" class="text-center text-muted py-4">Não há chegadas previstas para hoje.</td></tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
@@ -245,33 +223,29 @@
                             <th>Check-out</th>
                             <th>Conta Total</th>
                             <th>Pagamento</th>
-                            <th class="text-end">Acções</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach ($departures as $item)
+                        @forelse ($departures as $item)
                             <tr>
                                 <td class="lg-mono" style="font-weight:600;">{{ $item['code'] }}</td>
                                 <td>
                                     <div style="font-weight:600;">{{ $item['guest'] }}</div>
-                                    <div class="lg-mono" style="font-size:0.75rem;color:var(--lg-ink-muted);">{{ $item['doc'] }}</div>
+                                    <div class="lg-mono" style="font-size:0.75rem;color:var(--lg-ink-muted);">{{ $item['document'] }}</div>
                                 </td>
                                 <td>
                                     <span class="lg-mono" style="font-weight:600;">{{ $item['room'] }}</span>
-                                    <span style="color:var(--lg-ink-muted);font-size:0.8rem;">· {{ $item['type'] }}</span>
+                                    <span style="color:var(--lg-ink-muted);font-size:0.8rem;">· {{ $item['room_type'] }}</span>
                                 </td>
                                 <td class="lg-mono">{{ $item['time'] }}</td>
                                 <td class="lg-mono" style="font-weight:600;">{{ $item['amount'] }}</td>
                                 <td>
-                                    <span class="lg-pill {{ $item['status'] === 'Pago' ? 'lg-pill-emerald' : 'lg-pill-amber' }}">{{ $item['status'] }}</span>
-                                </td>
-                                <td class="text-end">
-                                    <button type="button" class="btn btn-secondary btn-sm" onclick="window.lgShowToast('Check-out concluído para {{ $item['guest'] }} (Quarto {{ $item['room'] }}).')">
-                                        Concluir Check-out
-                                    </button>
+                                    <span class="lg-pill {{ $item['status'] === 'Liquidado' ? 'lg-pill-emerald' : 'lg-pill-amber' }}">{{ $item['status'] }}</span>
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr><td colspan="6" class="text-center text-muted py-4">Não há partidas previstas para hoje.</td></tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
@@ -287,29 +261,27 @@
                             <th>Permanência</th>
                             <th>Saldo</th>
                             <th>Estado</th>
-                            <th class="text-end">Acções</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach ($inHouse as $item)
+                        @forelse ($inHouse as $item)
                             <tr>
                                 <td class="lg-mono" style="font-weight:600;">{{ $item['code'] }}</td>
                                 <td>
                                     <div style="font-weight:600;">{{ $item['guest'] }}</div>
-                                    <div class="lg-mono" style="font-size:0.75rem;color:var(--lg-ink-muted);">{{ $item['doc'] }}</div>
+                                    <div class="lg-mono" style="font-size:0.75rem;color:var(--lg-ink-muted);">{{ $item['document'] }}</div>
                                 </td>
                                 <td>
                                     <span class="lg-mono" style="font-weight:600;">{{ $item['room'] }}</span>
-                                    <span style="color:var(--lg-ink-muted);font-size:0.8rem;">· {{ $item['type'] }}</span>
+                                    <span style="color:var(--lg-ink-muted);font-size:0.8rem;">· {{ $item['room_type'] }}</span>
                                 </td>
                                 <td class="lg-mono">{{ $item['time'] }}</td>
                                 <td class="lg-mono" style="font-weight:600;">{{ $item['amount'] }}</td>
                                 <td><span class="lg-pill lg-pill-emerald">{{ $item['status'] }}</span></td>
-                                <td class="text-end">
-                                    <a href="{{ route('admin.services.index') }}" class="btn btn-secondary btn-sm">Lançar Consumo</a>
-                                </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr><td colspan="6" class="text-center text-muted py-4">Não há hóspedes em estadia neste momento.</td></tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
@@ -317,47 +289,44 @@
     </section>
 
     {{-- Quartos Populares --}}
+    @if (auth()->user()->hasPermission('rooms.manage'))
     <section>
         <div class="d-flex justify-content-between align-items-center mb-3">
             <div>
-                <h3 class="mb-0" style="font-size:1.05rem;font-weight:650;">Quartos populares</h3>
-                <small style="color:var(--lg-ink-muted);">Categorias em destaque no Hotel Miradouro</small>
+                <h3 class="mb-0" style="font-size:1.05rem;font-weight:650;">Quartos com mais reservas</h3>
+                <small style="color:var(--lg-ink-muted);">Quartos ordenados pela quantidade de reservas registadas</small>
             </div>
             <a href="{{ route('admin.rooms.index') }}" class="btn btn-secondary btn-sm">Ver mapa completo</a>
         </div>
-        <div class="lg-room-grid">
-            <article class="glass-card glass-card-interactive lg-room-tile">
-                <div class="popular-rooms">
-                    <img src="{{ asset('assest/images/roomgrid-img/pic-1.jpg') }}" alt="Suite Presidencial 501">
-                    <div class="content">
-                        <span class="lg-pill lg-pill-emerald" style="background:rgba(255,255,255,0.88)!important;">Disponível</span>
-                        <h3 class="pt-2 pb-1 m-0"><a href="{{ route('admin.rooms.index') }}">Suite Presidencial · 501</a></h3>
-                        <span class="lg-mono text-white" style="font-size:0.8rem;">420.000 Kz / noite</span>
-                    </div>
-                </div>
-            </article>
-            <article class="glass-card glass-card-interactive lg-room-tile">
-                <div class="popular-rooms">
-                    <img src="{{ asset('assest/images/roomgrid-img/pic-2.jpg') }}" alt="Deluxe Vista Baía 402">
-                    <div class="content">
-                        <span class="lg-pill lg-pill-gold" style="background:rgba(255,255,255,0.88)!important;">Ocupado</span>
-                        <h3 class="pt-2 pb-1 m-0"><a href="{{ route('admin.rooms.index') }}">Deluxe Vista Baía · 402</a></h3>
-                        <span class="lg-mono text-white" style="font-size:0.8rem;">145.000 Kz / noite</span>
-                    </div>
-                </div>
-            </article>
-            <article class="glass-card glass-card-interactive lg-room-tile">
-                <div class="popular-rooms">
-                    <img src="{{ asset('assest/images/roomgrid-img/pic-3.jpg') }}" alt="Suite Executiva 308">
-                    <div class="content">
-                        <span class="lg-pill lg-pill-emerald" style="background:rgba(255,255,255,0.88)!important;">Disponível</span>
-                        <h3 class="pt-2 pb-1 m-0"><a href="{{ route('admin.rooms.index') }}">Suite Executiva · 308</a></h3>
-                        <span class="lg-mono text-white" style="font-size:0.8rem;">230.000 Kz / noite</span>
-                    </div>
-                </div>
-            </article>
-        </div>
+        @if ($popularRooms->isNotEmpty())
+            <div class="lg-room-grid">
+                @foreach ($popularRooms as $room)
+                    <article class="glass-card glass-card-interactive lg-room-tile">
+                        <div class="popular-rooms">
+                            <img
+                                src="{{ $room->image ? \Illuminate\Support\Facades\Storage::disk('public')->url($room->image) : asset('assest/images/roomgrid-img/pic-1.jpg') }}"
+                                alt="Quarto {{ $room->room_number }}"
+                            >
+                            <div class="content">
+                                <span class="lg-pill {{ $room->status === \App\Enums\RoomStatus::Available ? 'lg-pill-emerald' : 'lg-pill-gold' }}" style="background:rgba(255,255,255,0.88)!important;">
+                                    {{ $room->status->label() }}
+                                </span>
+                                <h3 class="pt-2 pb-1 m-0">
+                                    <a href="{{ route('admin.rooms.show', $room) }}">Quarto {{ $room->room_number }} · {{ $room->roomType?->name ?? 'Sem categoria' }}</a>
+                                </h3>
+                                <span class="lg-mono text-white" style="font-size:0.8rem;">
+                                    {{ number_format((float) $room->effective_price, 2, ',', '.') }} Kz / noite
+                                </span>
+                            </div>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        @else
+            <p class="text-muted">Ainda não existem quartos para apresentar.</p>
+        @endif
     </section>
+    @endif
 @endsection
 
 @push('scripts')
@@ -378,11 +347,11 @@
         new Chart(ctx, {
             type: 'line',
             data: {
-                labels: ['Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
+                labels: @json($revenueChart['labels']),
                 datasets: [
                     {
                         label: 'Receita (Milhões Kz)',
-                        data: [10.4, 11.8, 11.2, 13.1, 13.9, 14.85],
+                        data: @json($revenueChart['values']),
                         borderColor: '#9A7B3C',
                         backgroundColor: goldGradient,
                         borderWidth: 2.5,

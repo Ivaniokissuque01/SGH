@@ -31,11 +31,6 @@
                         @error('phone')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
                     <div class="col-md-4 mb-3">
-                        <label for="email" class="form-label">E-mail (opcional)</label>
-                        <input type="email" id="email" name="email" value="{{ old('email', $employee->email) }}" class="form-control @error('email') is-invalid @enderror">
-                        @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="col-md-4 mb-3">
                         <label for="admission_date" class="form-label">Data de admissão</label>
                         <input type="date" id="admission_date" name="admission_date" value="{{ old('admission_date', $employee->admission_date?->format('Y-m-d')) }}" class="form-control @error('admission_date') is-invalid @enderror" required>
                         @error('admission_date')<div class="invalid-feedback">{{ $message }}</div>@enderror
@@ -66,6 +61,17 @@
                             >
                         </div>
                     </div>
+                </div>
+                <div class="alert alert-info">
+                    <strong>Conta de acesso:</strong>
+                    @if ($employee->user)
+                        {{ $employee->user->email }}
+                    @else
+                        Este funcionário ainda não tem conta.
+                        @if (auth()->user()->hasPermission('users.manage'))
+                            <a class="alert-link" href="{{ route('admin.users.create', ['employee_id' => $employee->id]) }}">Criar conta</a>
+                        @endif
+                    @endif
                 </div>
                 <div class="mt-3">
                     <button type="submit" class="btn btn-primary">Atualizar</button>

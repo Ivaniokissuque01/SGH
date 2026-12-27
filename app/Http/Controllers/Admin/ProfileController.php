@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\StoreProfileRequest;
 use App\Http\Requests\Admin\UpdateProfileRequest;
 use App\Models\Permission;
 use App\Models\Profile;
+use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
@@ -89,6 +90,19 @@ class ProfileController extends Controller
         $validated = $request->validated();
         $permissionIds = $validated['permissions'] ?? [];
         unset($validated['permissions']);
+
+        if (
+            $profile->slug !== 'administrador'
+            && $profile->users()->exists()
+            && ! Permission::query()
+                ->whereIn('id', $permissionIds)
+                ->whereIn('name', array_keys(User::ADMIN_LANDING_ROUTES))
+                ->exists()
+        ) {
+            return back()
+                ->withInput()
+                ->with('error', 'Mantenha pelo menos uma permissão de acesso para as contas associadas a este perfil.');
+        }
 
         if (! $profile->is_system) {
             $validated['slug'] = Str::slug($validated['name']);

@@ -15,6 +15,8 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 uses(RefreshDatabase::class);
 
 test('services can be created, listed, toggled, edited and deleted when unused', function () {
+    authenticateAsAdmin($this);
+
     $this->post(route('admin.services.store'), [
         'name' => 'Massagem Executiva',
         'category' => 'Bem-estar',
@@ -58,6 +60,8 @@ test('services can be created, listed, toggled, edited and deleted when unused',
 });
 
 test('recording a consumption snapshots unit price, recalculates reservation totals with IVA and logs activity', function () {
+    authenticateAsAdmin($this);
+
     Setting::setValue('finance.tax_rate', '14', 'finance', 'decimal');
 
     $guest = Guest::factory()->create();
@@ -133,6 +137,8 @@ test('recording a consumption snapshots unit price, recalculates reservation tot
 });
 
 test('consumptions cannot be recorded on cancelled reservations or inactive services', function () {
+    authenticateAsAdmin($this);
+
     $guest = Guest::factory()->create();
     $cancelled = Reservation::query()->create([
         'guest_id' => $guest->id,
@@ -169,6 +175,8 @@ test('consumptions cannot be recorded on cancelled reservations or inactive serv
 });
 
 test('service and consumption PDF reports download successfully', function () {
+    authenticateAsAdmin($this);
+
     $this->seed(ServiceSeeder::class);
 
     $this->get(route('admin.services.report'))

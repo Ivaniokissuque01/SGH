@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Storage;
 uses(RefreshDatabase::class);
 
 test('room types can be registered with a stored image and rendered in Kz', function () {
+    authenticateAsAdmin($this);
+
     Storage::fake('public');
 
     $this->post(route('admin.room-types.store'), [
@@ -39,6 +41,8 @@ test('room types can be registered with a stored image and rendered in Kz', func
 });
 
 test('room type names are unique and invalid numeric values preserve submitted input', function () {
+    authenticateAsAdmin($this);
+
     $roomType = RoomType::factory()->create(['name' => 'Suite Deluxe']);
 
     $this->from(route('admin.room-types.create'))
@@ -63,6 +67,8 @@ test('room type names are unique and invalid numeric values preserve submitted i
 });
 
 test('room types can be edited, toggled and deleted when unused', function () {
+    authenticateAsAdmin($this);
+
     Storage::fake('public');
 
     $roomType = RoomType::factory()->create([
@@ -85,6 +91,8 @@ test('room types can be edited, toggled and deleted when unused', function () {
 });
 
 test('room type reports download a valid PDF', function () {
+    authenticateAsAdmin($this);
+
     RoomType::factory()->create([
         'name' => 'Suite Deluxe',
         'capacity' => 2,

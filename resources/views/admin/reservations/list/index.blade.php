@@ -1,193 +1,171 @@
 @extends('layouts.main')
 
-@section('title', 'Reservas — Hotel Miradouro')
+@section('title', 'Reservas')
 @section('page_title', 'Reservas')
 
 @section('content')
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-        <div>
-            <h2 class="mb-1" style="font-size:1.35rem;font-weight:700;letter-spacing:-0.02em;">Gestão de Reservas</h2>
-            <p class="mb-0" style="color:var(--lg-ink-secondary);">Pesquise, filtre e acompanhe todas as reservas do Hotel Miradouro.</p>
-        </div>
-        <button type="button" class="btn btn-primary" data-lg-open-reservation>+ Nova Reserva</button>
-    </div>
+    <div class="container-fluid px-0">
+        @if (session('success'))
+            <div class="alert alert-success">{{ session('success') }}</div>
+        @endif
 
-    <div class="glass-card p-3 mb-4">
-        <div class="row g-3 align-items-center">
-            <div class="col-md-5">
-                <label for="res-search-input" class="visually-hidden">Pesquisar reserva</label>
-                <input id="res-search-input" type="search" class="form-control" placeholder="Pesquisar por código, hóspede ou categoria...">
+        @if ($errors->any())
+            <div class="alert alert-danger" role="alert">
+                <p class="mb-1">Verifique os campos indicados:</p>
+                <ul class="mb-0">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
             </div>
-            <div class="col-md-7">
-                <div class="lg-filter-bar justify-content-md-end" id="res-status-filters">
-                    <button type="button" class="lg-filter-pill is-active" data-status="all">Todas</button>
-                    <button type="button" class="lg-filter-pill" data-status="Confirmada">Confirmadas</button>
-                    <button type="button" class="lg-filter-pill" data-status="Em Estadia">Em Estadia</button>
-                    <button type="button" class="lg-filter-pill" data-status="Pendente">Pendentes</button>
-                    <button type="button" class="lg-filter-pill" data-status="Cancelada">Canceladas</button>
+        @endif
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+            <div>
+                <h2 class="mb-1" style="font-size:1.35rem;font-weight:700;letter-spacing:-0.02em;">Gestão de Reservas</h2>
+                <p class="mb-0" style="color:var(--lg-ink-secondary);">Registe, pesquise e acompanhe as reservas da unidade.</p>
+            </div>
+            <a href="#new-reservation" class="btn btn-primary">+ Nova Reserva</a>
+        </div>
+
+        <section id="new-reservation" class="card mb-4">
+            <div class="card-header">
+                <h3 class="card-title mb-0">Nova Reserva</h3>
+            </div>
+            <div class="card-body">
+                @if ($guests->isEmpty())
+                    <div class="alert alert-warning">
+                        Registe primeiro um hóspede para poder criar uma reserva.
+                        <a href="{{ route('admin.guests.create') }}" class="alert-link">Cadastrar hóspede</a>
+                    </div>
+                @endif
+                @if ($rooms->isEmpty())
+                    <div class="alert alert-warning">
+                        Não existem quartos disponíveis.
+                        <a href="{{ route('admin.rooms.create') }}" class="alert-link">Cadastrar quarto</a>
+                    </div>
+                @endif
+
+                <form action="{{ route('admin.reservations.store') }}" method="POST">
+                    @csrf
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="reservation-guest" class="form-label">Hóspede</label>
+                            <select id="reservation-guest" name="guest_id" class="form-select @error('guest_id') is-invalid @enderror" required>
+                                <option value="">Seleccione um hóspede</option>
+                                @foreach ($guests as $guest)
+                                    <option value="{{ $guest->id }}" @selected((string) old('guest_id') === (string) $guest->id)>
+                                        {{ $guest->name }} — {{ $guest->guest_code }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('guest_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-6">
+                            <label for="reservation-room" class="form-label">Quarto</label>
+                            <select id="reservation-room" name="room_id" class="form-select @error('room_id') is-invalid @enderror" required>
+                                <option value="">Seleccione um quarto</option>
+                                @foreach ($rooms as $room)
+                                    <option value="{{ $room->id }}" @selected((string) old('room_id') === (string) $room->id)>
+                                        Quarto {{ $room->room_number }} — {{ $room->roomType->name }} · {{ number_format((float) $room->effective_price, 2, ',', '.') }} Kz/noite
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('room_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-6">
+                            <label for="reservation-check-in" class="form-label">Check-in</label>
+                            <input id="reservation-check-in" type="date" name="check_in_date" value="{{ old('check_in_date', now()->toDateString()) }}" min="{{ now()->toDateString() }}" class="form-control @error('check_in_date') is-invalid @enderror" required>
+                            @error('check_in_date')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-6">
+                            <label for="reservation-check-out" class="form-label">Check-out</label>
+                            <input id="reservation-check-out" type="date" name="check_out_date" value="{{ old('check_out_date', now()->addDay()->toDateString()) }}" min="{{ now()->addDay()->toDateString() }}" class="form-control @error('check_out_date') is-invalid @enderror" required>
+                            @error('check_out_date')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-6">
+                            <label for="reservation-adults" class="form-label">Adultos</label>
+                            <input id="reservation-adults" type="number" name="adults" value="{{ old('adults', 1) }}" min="1" max="20" class="form-control @error('adults') is-invalid @enderror" required>
+                            @error('adults')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-6">
+                            <label for="reservation-children" class="form-label">Crianças</label>
+                            <input id="reservation-children" type="number" name="children" value="{{ old('children', 0) }}" min="0" max="20" class="form-control @error('children') is-invalid @enderror">
+                            @error('children')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary mt-3" @disabled($guests->isEmpty() || $rooms->isEmpty())>Guardar Reserva</button>
+                </form>
+            </div>
+        </section>
+
+        <form action="{{ route('admin.reservations.index') }}" method="GET" class="glass-card p-3 mb-4">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-7">
+                    <label for="reservation-search" class="form-label">Pesquisar reserva</label>
+                    <input id="reservation-search" type="search" name="search" value="{{ $filters['search'] }}" class="form-control" placeholder="Código, hóspede ou quarto">
+                </div>
+                <div class="col-md-3">
+                    <label for="reservation-status" class="form-label">Estado</label>
+                    <select id="reservation-status" name="status" class="form-select">
+                        <option value="">Todos</option>
+                        @foreach ($statuses as $status)
+                            <option value="{{ $status->value }}" @selected(($filters['status'] ?? '') === $status->value)>{{ $status->label() }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Filtrar</button>
+                    <a href="{{ route('admin.reservations.index') }}" class="btn btn-secondary">Limpar</a>
                 </div>
             </div>
-        </div>
-    </div>
+        </form>
 
-    <div class="card">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle">
-                <thead>
-                    <tr>
-                        <th>Código</th>
-                        <th>Hóspede</th>
-                        <th>Categoria</th>
-                        <th>Check-in</th>
-                        <th>Check-out</th>
-                        <th>Noites</th>
-                        <th>Total</th>
-                        <th>Estado</th>
-                        <th class="text-end">Acções</th>
-                    </tr>
-                </thead>
-                <tbody id="lg-reservations-tbody"></tbody>
-            </table>
-        </div>
-        <div class="card-footer d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <span id="lg-res-count" style="font-size:0.82rem;color:var(--lg-ink-muted);"></span>
-            <div class="d-flex gap-2">
-                <button type="button" id="lg-res-prev" class="btn btn-secondary btn-sm">Anterior</button>
-                <button type="button" id="lg-res-next" class="btn btn-secondary btn-sm">Seguinte</button>
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Hóspede</th>
+                            <th>Quarto</th>
+                            <th>Check-in</th>
+                            <th>Check-out</th>
+                            <th>Noites</th>
+                            <th>Total</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($reservations as $reservation)
+                            @php($reservationRoom = $reservation->reservationRooms->first())
+                            <tr>
+                                <td class="lg-mono fw-semibold">{{ $reservation->code ?? $reservation->reservation_code }}</td>
+                                <td>{{ $reservation->guest->name }}</td>
+                                <td>
+                                    @if ($reservationRoom)
+                                        Quarto {{ $reservationRoom->room->room_number }} — {{ $reservationRoom->room->roomType->name }}
+                                    @else
+                                        —
+                                    @endif
+                                </td>
+                                <td class="lg-mono">{{ $reservation->check_in_date->format('d/m/Y') }}</td>
+                                <td class="lg-mono">{{ $reservation->check_out_date->format('d/m/Y') }}</td>
+                                <td class="lg-mono">{{ $reservation->check_in_date->diffInDays($reservation->check_out_date) }}</td>
+                                <td class="lg-mono">{{ number_format((float) $reservation->total_amount, 2, ',', '.') }} Kz</td>
+                                <td><span class="lg-pill lg-pill-emerald">{{ $reservation->status->label() }}</span></td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="8" class="text-center py-4 text-muted">Ainda não existem reservas que correspondam à pesquisa.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
+            @if ($reservations->hasPages())
+                <div class="card-footer">{{ $reservations->links('pagination::bootstrap-5') }}</div>
+            @endif
         </div>
     </div>
 @endsection
-
-@push('scripts')
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const reservations = [
-            { code: 'MRD-2051', guest: 'Eng.º Mateus Kassoma', doc: '004819204LA042', roomType: 'Suite Presidencial', checkin: '25/12/2026', checkout: '27/12/2026', nights: 2, total: 840000, status: 'Confirmada', payment: 'Multicaixa Express' },
-            { code: 'MRD-2052', guest: 'Dra. Esperança Tchindombe', doc: '005129384BA031', roomType: 'Deluxe Vista Baía', checkin: '25/12/2026', checkout: '28/12/2026', nights: 3, total: 435000, status: 'Pendente', payment: 'Transferência' },
-            { code: 'MRD-2053', guest: 'João Paulo Ndalu', doc: 'N1849203', roomType: 'Standard', checkin: '25/12/2026', checkout: '27/12/2026', nights: 2, total: 190000, status: 'Confirmada', payment: 'TPA' },
-            { code: 'MRD-2040', guest: 'Beatriz Lukamba', doc: '007128945LA041', roomType: 'Suite Executiva', checkin: '24/12/2026', checkout: '28/12/2026', nights: 4, total: 920000, status: 'Em Estadia', payment: 'Multicaixa Express' },
-            { code: 'MRD-2044', guest: 'Henrique Mavinga', doc: '002918472LA022', roomType: 'Deluxe Vista Baía', checkin: '23/12/2026', checkout: '27/12/2026', nights: 4, total: 580000, status: 'Em Estadia', payment: 'TPA' },
-            { code: 'MRD-2035', guest: 'Nádia Patrícia Quissanga', doc: '008412903LA049', roomType: 'Standard', checkin: '26/12/2026', checkout: '29/12/2026', nights: 3, total: 285000, status: 'Confirmada', payment: 'Dinheiro' },
-            { code: 'MRD-2029', guest: 'Fernando José Kalunga', doc: '001928374LA012', roomType: 'Deluxe Vista Baía', checkin: '22/12/2026', checkout: '24/12/2026', nights: 2, total: 290000, status: 'Cancelada', payment: 'Transferência' }
-        ];
-
-        const pillMap = {
-            'Confirmada': 'lg-pill-emerald',
-            'Em Estadia': 'lg-pill-gold',
-            'Pendente': 'lg-pill-amber',
-            'Cancelada': 'lg-pill-crimson'
-        };
-
-        let activeStatus = 'all';
-        let query = '';
-        let page = 1;
-        const perPage = 5;
-
-        const tbody = document.getElementById('lg-reservations-tbody');
-        const countEl = document.getElementById('lg-res-count');
-
-        const render = () => {
-            const filtered = reservations.filter((item) => {
-                const matchStatus = activeStatus === 'all' || item.status === activeStatus;
-                const q = query.trim().toLowerCase();
-                const matchQuery = !q || item.code.toLowerCase().includes(q) || item.guest.toLowerCase().includes(q) || item.roomType.toLowerCase().includes(q);
-                return matchStatus && matchQuery;
-            });
-
-            const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
-            if (page > totalPages) page = totalPages;
-
-            const slice = filtered.slice((page - 1) * perPage, page * perPage);
-
-            if (slice.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="9" class="text-center py-4 text-muted">Nenhuma reserva encontrada com os filtros seleccionados.</td></tr>';
-            } else {
-                tbody.innerHTML = slice.map((item) => `
-                    <tr>
-                        <td class="lg-mono fw-semibold">${item.code}</td>
-                        <td>
-                            <div class="fw-semibold">${item.guest}</div>
-                            <div class="lg-mono" style="font-size:0.74rem;color:var(--lg-ink-muted);">${item.doc}</div>
-                        </td>
-                        <td>${item.roomType}</td>
-                        <td class="lg-mono">${item.checkin}</td>
-                        <td class="lg-mono">${item.checkout}</td>
-                        <td class="lg-mono">${item.nights}</td>
-                        <td class="lg-mono fw-semibold">${window.lgFormatKz(item.total)}</td>
-                        <td><span class="lg-pill ${pillMap[item.status] || 'lg-pill-slate'}">${item.status}</span></td>
-                        <td class="text-end">
-                            <button type="button" class="btn btn-secondary btn-sm" data-view-res="${item.code}">Detalhes</button>
-                        </td>
-                    </tr>
-                `).join('');
-            }
-
-            countEl.textContent = `A mostrar ${slice.length} de ${filtered.length} reservas (Página ${page} de ${totalPages})`;
-            document.getElementById('lg-res-prev').disabled = page <= 1;
-            document.getElementById('lg-res-next').disabled = page >= totalPages;
-
-            tbody.querySelectorAll('[data-view-res]').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    const item = reservations.find((r) => r.code === btn.dataset.viewRes);
-                    if (!item) return;
-                    window.lgOpenDrawer({
-                        title: `Reserva ${item.code}`,
-                        subtitle: item.guest,
-                        html: `
-                            <span class="lg-pill ${pillMap[item.status] || 'lg-pill-slate'} mb-3">${item.status}</span>
-                            <dl class="row" style="font-size:0.875rem;">
-                                <dt class="col-5 text-muted">Hóspede</dt><dd class="col-7 fw-semibold">${item.guest}</dd>
-                                <dt class="col-5 text-muted">Documento</dt><dd class="col-7 lg-mono">${item.doc}</dd>
-                                <dt class="col-5 text-muted">Categoria</dt><dd class="col-7">${item.roomType}</dd>
-                                <dt class="col-5 text-muted">Período</dt><dd class="col-7 lg-mono">${item.checkin} → ${item.checkout}</dd>
-                                <dt class="col-5 text-muted">Noites</dt><dd class="col-7 lg-mono">${item.nights}</dd>
-                                <dt class="col-5 text-muted">Método</dt><dd class="col-7">${item.payment}</dd>
-                                <dt class="col-5 text-muted">Total</dt><dd class="col-7 lg-mono fw-bold">${window.lgFormatKz(item.total)}</dd>
-                            </dl>
-                        `
-                    });
-                });
-            });
-        };
-
-        document.getElementById('res-search-input').addEventListener('input', (e) => {
-            query = e.target.value;
-            page = 1;
-            render();
-        });
-
-        document.querySelectorAll('#res-status-filters [data-status]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                activeStatus = btn.dataset.status;
-                page = 1;
-                document.querySelectorAll('#res-status-filters [data-status]').forEach((b) => b.classList.toggle('is-active', b === btn));
-                render();
-            });
-        });
-
-        document.getElementById('lg-res-prev').addEventListener('click', () => { page--; render(); });
-        document.getElementById('lg-res-next').addEventListener('click', () => { page++; render(); });
-
-        document.addEventListener('lg:reservation-created', (event) => {
-            const d = event.detail;
-            reservations.unshift({
-                code: d.code,
-                guest: d.guest,
-                doc: 'BI/Passaporte registado',
-                roomType: d.roomType,
-                checkin: d.checkin,
-                checkout: d.checkout,
-                nights: d.nights,
-                total: d.total,
-                status: 'Confirmada',
-                payment: d.paymentMethod
-            });
-            page = 1;
-            render();
-        });
-
-        render();
-    });
-</script>
-@endpush

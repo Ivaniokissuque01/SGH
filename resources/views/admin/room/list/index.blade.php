@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-@section('title', 'Mapa de Quartos — Hotel Miradouro')
+@section('title', 'Mapa de Quartos')
 @section('page_title', 'Mapa de Quartos')
 
 @section('content')

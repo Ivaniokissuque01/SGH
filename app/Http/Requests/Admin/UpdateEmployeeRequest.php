@@ -3,7 +3,6 @@
 namespace App\Http\Requests\Admin;
 
 use App\Enums\EntityStatus;
-use App\Models\Employee;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -20,9 +19,6 @@ class UpdateEmployeeRequest extends FormRequest
      */
     public function rules(): array
     {
-        /** @var Employee $employee */
-        $employee = $this->route('employee');
-
         return [
             'name' => ['required', 'string', 'max:255'],
             'role_title' => ['nullable', 'string', 'max:120'],
@@ -41,8 +37,6 @@ class UpdateEmployeeRequest extends FormRequest
         return [
             'name.required' => 'O nome completo é obrigatório.',
             'phone.required' => 'O telefone é obrigatório.',
-            'email.email' => 'Indique um endereço de e-mail válido.',
-            'email.unique' => 'Já existe um funcionário com este e-mail.',
             'admission_date.required' => 'A data de admissão é obrigatória.',
             'admission_date.date' => 'A data de admissão é inválida.',
             'status.in' => 'O estado seleccionado é inválido.',

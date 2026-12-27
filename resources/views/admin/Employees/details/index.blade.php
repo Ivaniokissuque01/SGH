@@ -40,7 +40,16 @@
                 <dd class="col-sm-9">{{ $employee->phone ?: '—' }}</dd>
 
                 <dt class="col-sm-3">E-mail</dt>
-                <dd class="col-sm-9">{{ $employee->email ?: '—' }}</dd>
+                <dd class="col-sm-9">
+                    @if ($employee->user)
+                        {{ $employee->user->email }}
+                    @else
+                        Sem conta de acesso
+                        @if (auth()->user()->hasPermission('users.manage'))
+                            · <a href="{{ route('admin.users.create', ['employee_id' => $employee->id]) }}">Criar conta</a>
+                        @endif
+                    @endif
+                </dd>
 
                 <dt class="col-sm-3">Data de admissão</dt>
                 <dd class="col-sm-9">{{ $employee->admission_date?->format('d/m/Y') ?? '—' }}</dd>

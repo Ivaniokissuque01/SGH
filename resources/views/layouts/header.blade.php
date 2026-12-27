@@ -8,7 +8,7 @@
 
         <div class="lg-page-heading">
             <nav class="lg-breadcrumbs" aria-label="Navegação estrutural">
-                <a href="{{ route('admin.dashboard') }}">Hotel Miradouro</a>
+                <a href="{{ route('admin.dashboard') }}">{{ $hotelSettings['name'] }}</a>
                 <span aria-hidden="true">/</span>
                 <span>@yield('page_title', 'Painel Principal')</span>
             </nav>
@@ -29,57 +29,69 @@
             <span class="lg-shift-dot" aria-hidden="true"></span>
             <span class="lg-mono">{{ now()->format('d/m/Y') }}</span>
             <span>·</span>
-            <span>Luanda · Turno Activo</span>
+            <span>{{ $hotelSettings['name'] }}</span>
         </div>
 
-        <button type="button" class="btn btn-primary btn-sm d-none d-md-inline-flex" data-lg-open-reservation>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 12h14"/><path d="M12 5v14"/>
-            </svg>
-            <span>Nova Reserva</span>
-        </button>
+        @if (auth()->user()->hasPermission('reservations.manage'))
+            <a href="{{ route('admin.reservations.index') }}#new-reservation" class="btn btn-primary btn-sm d-none d-md-inline-flex">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14"/><path d="M12 5v14"/>
+                </svg>
+                <span>Nova Reserva</span>
+            </a>
+        @endif
 
         {{-- Notifications Dropdown --}}
-        <div class="dropdown">
-            <button type="button" class="lg-icon-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notificações operacionais">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
-                </svg>
-                <span class="lg-notif-dot" aria-hidden="true"></span>
-            </button>
-            <div class="dropdown-menu dropdown-menu-end" style="width:320px;">
-                <div class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center">
-                    <strong style="font-size:0.84rem;">Alertas Operacionais</strong>
-                    <span class="lg-pill lg-pill-gold">3 novos</span>
+        @if ($canViewHeaderNotifications)
+            <div class="dropdown">
+                <button type="button" class="lg-icon-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notificações operacionais">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+                    </svg>
+                    @if ($headerNotifications->isNotEmpty())
+                        <span class="lg-notif-dot" aria-hidden="true"></span>
+                    @endif
+                </button>
+                <div class="dropdown-menu dropdown-menu-end" style="width:320px;">
+                    <div class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center">
+                        <strong style="font-size:0.84rem;">Movimentos Recentes</strong>
+                        <span class="lg-pill lg-pill-gold">{{ $headerNotifications->count() }}</span>
+                    </div>
+                    @forelse ($headerNotifications as $notification)
+                        <a class="dropdown-item py-2" href="{{ $notification['url'] }}">
+                            <div style="font-weight:600;font-size:0.82rem;">{{ $notification['title'] }}</div>
+                            <div style="font-size:0.74rem;color:var(--lg-ink-muted);">{{ $notification['description'] }}</div>
+                        </a>
+                    @empty
+                        <div class="dropdown-item-text py-3 text-muted">Não há movimentos recentes para apresentar.</div>
+                    @endforelse
                 </div>
-                <a class="dropdown-item py-2" href="{{ route('admin.checkin.index') }}">
-                    <div style="font-weight:600;font-size:0.82rem;">Chegada VIP prevista às 15:00</div>
-                    <div style="font-size:0.74rem;color:var(--lg-ink-muted);">Suite Presidencial 501 · Eng.º Mateus Kassoma</div>
-                </a>
-                <a class="dropdown-item py-2" href="{{ route('admin.rooms.index') }}">
-                    <div style="font-weight:600;font-size:0.82rem;">Limpeza concluída — Quarto 304</div>
-                    <div style="font-size:0.74rem;color:var(--lg-ink-muted);">Pronto para vistoria da governança</div>
-                </a>
-                <a class="dropdown-item py-2" href="{{ route('admin.payments.index') }}">
-                    <div style="font-weight:600;font-size:0.82rem;">Pagamento Multicaixa Express confirmado</div>
-                    <div style="font-size:0.74rem;color:var(--lg-ink-muted);"><span class="lg-mono">435.000 Kz</span> · Ref. MRD-2048</div>
-                </a>
             </div>
-        </div>
+        @endif
 
         {{-- Profile Menu --}}
         <div class="dropdown">
             <button type="button" class="lg-profile-trigger" data-bs-toggle="dropdown" aria-expanded="false">
                 <span class="lg-avatar">HM</span>
                 <span class="lg-profile-meta">
-                    <span class="lg-profile-name">Direcção Miradouro</span>
-                    <span class="lg-profile-role">Ilha de Luanda</span>
+                    <span class="lg-profile-name">{{ auth()->user()->display_name }}</span>
+                    <span class="lg-profile-role">Acesso total (temporário)</span>
                 </span>
             </button>
             <ul class="dropdown-menu dropdown-menu-end">
-                <li><a class="dropdown-item" href="{{ route('admin.settings.index') }}">Definições & Perfil</a></li>
-                <li><a class="dropdown-item" href="{{ route('admin.profiles.index') }}">Perfis de Acesso</a></li>
-                <li><a class="dropdown-item" href="{{ route('admin.reports.index') }}">Centro de Relatórios</a></li>
+                @if (auth()->user()->hasPermission('settings.manage'))
+                    <li><a class="dropdown-item" href="{{ route('admin.settings.index') }}">Definições</a></li>
+                @endif
+                @if (auth()->user()->hasPermission('reports.view'))
+                    <li><a class="dropdown-item" href="{{ route('admin.reports.index') }}">Centro de Relatórios</a></li>
+                @endif
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <form action="{{ route('logout') }}" method="POST">
+                        @csrf
+                        <button class="dropdown-item" type="submit">Terminar sessão</button>
+                    </form>
+                </li>
             </ul>
         </div>
     </div>
