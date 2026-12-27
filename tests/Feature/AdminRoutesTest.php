@@ -8,12 +8,12 @@ uses(RefreshDatabase::class);
 
 test('admin panel routes are accessible without authentication', function () {
     $this->get(route('admin.dashboard'))->assertOk();
-    $this->get(route('admin.clients.index'))->assertOk();
     $this->get(route('admin.rooms.index'))->assertOk();
     $this->get(route('admin.room-types.index'))->assertOk();
     $this->get(route('admin.profiles.index'))->assertOk();
     $this->get(route('admin.payment-methods.index'))->assertOk();
     $this->get(route('admin.guests.index'))->assertOk();
+    $this->get(route('admin.employees.index'))->assertOk();
 });
 
 test('an existing user can be promoted to administrator from the console', function () {

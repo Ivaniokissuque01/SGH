@@ -17,12 +17,17 @@
                 <form action="{{ route('admin.payment-methods.store') }}" method="POST">
                     @csrf
                     <div class="row">
-                        <div class="col-md-6 mb-3">
+                        <div class="col-md-5 mb-3">
                             <label for="name" class="form-label">Nome do método de pagamento</label>
                             <input id="name" name="name" value="{{ old('name') }}" class="form-control @error('name') is-invalid @enderror" required>
                             @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="col-md-3 mb-3">
+                            <label for="code" class="form-label">Código (opcional)</label>
+                            <input id="code" name="code" value="{{ old('code') }}" class="form-control lg-mono @error('code') is-invalid @enderror" placeholder="Ex.: cash, tpa">
+                            @error('code')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-2 mb-3">
                             <label for="active" class="form-label">Estado</label>
                             <select id="active" name="active" class="form-control @error('active') is-invalid @enderror" required>
                                 <option value="1" @selected((string) old('active', '1') === '1')>Activo</option>
@@ -30,9 +35,11 @@
                             </select>
                             @error('active')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
-                        <div class="col-md-3 mb-3">
-                            <label for="created_at" class="form-label">Data de registo</label>
-                            <input id="created_at" value="{{ now()->format('d/m/Y') }}" class="form-control" readonly>
+                        <div class="col-md-2 mb-3 d-flex align-items-end">
+                            <div class="form-check mb-2">
+                                <input id="requires_reference" type="checkbox" name="requires_reference" value="1" class="form-check-input" @checked(old('requires_reference'))>
+                                <label for="requires_reference" class="form-check-label">Exige ref.</label>
+                            </div>
                         </div>
                     </div>
                     <button type="submit" class="btn btn-primary">Cadastrar método</button>

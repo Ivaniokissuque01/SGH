@@ -3,26 +3,25 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StorePaymentMethodRequest;
+use App\Http\Requests\Admin\UpdatePaymentMethodRequest;
 use App\Models\PaymentMethod;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 class PaymentMethodController extends Controller
 {
-    /**
-     * Display payment methods with optional search and status filter.
-     */
     public function index(Request $request): View
     {
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:255'],
             'active' => ['nullable', 'boolean'],
-        ], $this->validationMessages());
+        ]);
 
         $filters['search'] = trim($filters['search'] ?? '');
 
@@ -35,21 +34,16 @@ class PaymentMethodController extends Controller
         ]);
     }
 
-    /**
-     * Show the payment method registration form.
-     */
     public function create(): View
     {
         return view('admin.payment-methods.create.index');
     }
 
-    /**
-     * Store a newly registered payment method.
-     */
-    public function store(Request $request): RedirectResponse
+    public function store(StorePaymentMethodRequest $request): RedirectResponse
     {
-        $validated = $request->validate($this->paymentMethodRules(), $this->validationMessages());
+        $validated = $request->validated();
         $validated['active'] = (bool) $validated['active'];
+        $validated['requires_reference'] = (bool) ($validated['requires_reference'] ?? false);
 
         try {
             PaymentMethod::query()->create($validated);
@@ -66,32 +60,21 @@ class PaymentMethodController extends Controller
             ->with('success', 'Método de pagamento cadastrado com sucesso.');
     }
 
-    /**
-     * Display a payment method's details.
-     */
     public function show(PaymentMethod $paymentMethod): View
     {
         return view('admin.payment-methods.details.index', compact('paymentMethod'));
     }
 
-    /**
-     * Show the payment method edit form.
-     */
     public function edit(PaymentMethod $paymentMethod): View
     {
         return view('admin.payment-methods.edit.index', compact('paymentMethod'));
     }
 
-    /**
-     * Update a payment method.
-     */
-    public function update(Request $request, PaymentMethod $paymentMethod): RedirectResponse
+    public function update(UpdatePaymentMethodRequest $request, PaymentMethod $paymentMethod): RedirectResponse
     {
-        $validated = $request->validate(
-            $this->paymentMethodRules($paymentMethod),
-            $this->validationMessages(),
-        );
+        $validated = $request->validated();
         $validated['active'] = (bool) $validated['active'];
+        $validated['requires_reference'] = (bool) ($validated['requires_reference'] ?? false);
 
         try {
             $paymentMethod->update($validated);
@@ -108,11 +91,12 @@ class PaymentMethodController extends Controller
             ->with('success', 'Método de pagamento actualizado com sucesso.');
     }
 
-    /**
-     * Delete a payment method.
-     */
     public function destroy(PaymentMethod $paymentMethod): RedirectResponse
     {
+        if ($paymentMethod->payments()->exists()) {
+            return back()->with('error', 'Não é possível eliminar um método de pagamento com pagamentos associados.');
+        }
+
         try {
             $paymentMethod->delete();
         } catch (QueryException $exception) {
@@ -126,9 +110,6 @@ class PaymentMethodController extends Controller
             ->with('success', 'Método de pagamento eliminado com sucesso.');
     }
 
-    /**
-     * Activate or deactivate a payment method.
-     */
     public function toggleStatus(PaymentMethod $paymentMethod): RedirectResponse
     {
         try {
@@ -148,55 +129,31 @@ class PaymentMethodController extends Controller
             ->with('success', $message);
     }
 
-    /**
-     * Display a filtered payment method report.
-     */
-    public function report(Request $request): View
+    public function report(Request $request): Response
     {
         $filters = $request->validate([
             'name' => ['nullable', 'string', 'max:255'],
             'active' => ['nullable', 'boolean'],
             'start_date' => ['nullable', 'date_format:Y-m-d'],
-            'end_date' => ['nullable', 'date_format:Y-m-d'],
-        ], $this->validationMessages());
-
-        $startDate = $filters['start_date'] ?? null;
-        $endDate = $filters['end_date'] ?? null;
-
-        if ($startDate !== null && $endDate !== null && $endDate < $startDate) {
-            throw ValidationException::withMessages([
-                'end_date' => 'A data final deve ser igual ou posterior à data inicial.',
-            ]);
-        }
+            'end_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:start_date'],
+        ], [
+            'end_date.after_or_equal' => 'A data final deve ser igual ou posterior à data inicial.',
+        ]);
 
         $paymentMethods = $this->filteredPaymentMethods($filters)
             ->orderBy('name')
             ->get();
 
-        return view('admin.payment-methods.report.index', [
+        return Pdf::loadView('admin.payment-methods.report.index', [
             'paymentMethods' => $paymentMethods,
             'filters' => $filters,
             'generatedAt' => now(),
             'totalPaymentMethods' => $paymentMethods->count(),
             'activePaymentMethods' => $paymentMethods->where('active', true)->count(),
             'inactivePaymentMethods' => $paymentMethods->where('active', false)->count(),
-        ]);
-    }
-
-    /**
-     * @return array<string, array<int, mixed>>
-     */
-    private function paymentMethodRules(?PaymentMethod $paymentMethod = null): array
-    {
-        return [
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-                Rule::unique('payment_methods', 'name')->ignore($paymentMethod),
-            ],
-            'active' => ['required', 'boolean'],
-        ];
+        ])
+            ->setPaper('a4', 'landscape')
+            ->download('relatorio-metodos-pagamento.pdf');
     }
 
     /**
@@ -224,24 +181,5 @@ class PaymentMethodController extends Controller
             ->when($filters['end_date'] ?? null, function (Builder $query, string $endDate): void {
                 $query->whereDate('created_at', '<=', $endDate);
             });
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    private function validationMessages(): array
-    {
-        return [
-            'name.required' => 'O nome do método de pagamento é obrigatório.',
-            'name.string' => 'O nome do método de pagamento deve ser um texto.',
-            'name.max' => 'O nome do método de pagamento não pode exceder 255 caracteres.',
-            'name.unique' => 'Já existe um método de pagamento com este nome.',
-            'active.required' => 'O estado é obrigatório.',
-            'active.boolean' => 'O estado seleccionado é inválido.',
-            'search.string' => 'A pesquisa deve ser um texto.',
-            'search.max' => 'A pesquisa não pode exceder 255 caracteres.',
-            'start_date.date_format' => 'A data inicial é inválida.',
-            'end_date.date_format' => 'A data final é inválida.',
-        ];
     }
 }

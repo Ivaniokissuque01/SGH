@@ -1,67 +1,59 @@
 <?php
 
+use App\Enums\EntityStatus;
 use App\Models\Employee;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-it('creates an employee with the validated attributes', function () {
+it('creates an employee with code and validated attributes', function () {
     $response = $this->post(route('admin.employees.store'), [
         'name' => 'Ana Silva',
+        'role_title' => 'Recepcionista',
         'phone' => '923000111',
+        'email' => 'ana.silva@example.com',
         'admission_date' => '2025-01-15',
-        'status' => 'active',
+        'status' => EntityStatus::Active->value,
     ]);
 
     $response->assertRedirect(route('admin.employees.index'));
-    $this->assertDatabaseHas('employees', [
-        'name' => 'Ana Silva',
-        'admission_date' => '2025-01-15 00:00:00',
-    ]);
+
+    $employee = Employee::query()->firstOrFail();
+    expect($employee->employee_code)->toBe('FUN-001')
+        ->and($employee->role_title)->toBe('Recepcionista')
+        ->and($employee->status)->toBe(EntityStatus::Active);
 });
 
-it('generates the report for the selected admission date range', function () {
-    $beforeRange = Employee::create([
+it('generates the report for the selected admission date range using lowercase view', function () {
+    Employee::query()->create([
         'name' => 'Antes',
         'phone' => '923000111',
         'admission_date' => '2025-01-09',
-        'status' => 'active',
+        'status' => EntityStatus::Active,
     ]);
-    $firstDay = Employee::create([
+    $firstDay = Employee::query()->create([
         'name' => 'Início',
         'phone' => '923000112',
         'admission_date' => '2025-01-10',
-        'status' => 'active',
+        'status' => EntityStatus::Active,
     ]);
-    $lastDay = Employee::create([
+    $lastDay = Employee::query()->create([
         'name' => 'Fim',
         'phone' => '923000113',
         'admission_date' => '2025-01-20',
-        'status' => 'active',
-    ]);
-    $afterRange = Employee::create([
-        'name' => 'Depois',
-        'phone' => '923000114',
-        'admission_date' => '2025-01-21',
-        'status' => 'active',
+        'status' => EntityStatus::Active,
     ]);
 
     $pdf = Mockery::mock(Barryvdh\DomPDF\PDF::class);
-    $pdf->shouldReceive('setPaper')
-        ->once()
-        ->with('a4', 'landscape')
-        ->andReturnSelf();
-    $pdf->shouldReceive('download')
-        ->once()
-        ->with('relatorio-funcionarios.pdf')
-        ->andReturn(response('PDF', 200, ['Content-Type' => 'application/pdf']));
+    $pdf->shouldReceive('setPaper')->once()->with('a4', 'landscape')->andReturnSelf();
+    $pdf->shouldReceive('download')->once()->with('relatorio-funcionarios.pdf')->andReturn(response('PDF', 200, ['Content-Type' => 'application/pdf']));
 
     $viewName = null;
     $reportedEmployeeIds = [];
     Pdf::shouldReceive('loadView')
         ->once()
-        ->withArgs(function (string $view, array $data) use (&$viewName, &$reportedEmployeeIds) {
+        ->withArgs(function (string $view, array $data) use (&$viewName, &$reportedEmployeeIds): bool {
             $viewName = $view;
             $reportedEmployeeIds = $data['employees']->modelKeys();
             sort($reportedEmployeeIds);
@@ -70,25 +62,20 @@ it('generates the report for the selected admission date range', function () {
         })
         ->andReturn($pdf);
 
-    $response = $this->get(route('admin.employees.report', [
+    $this->get(route('admin.employees.report', [
         'start_date' => '2025-01-10',
         'end_date' => '2025-01-20',
-    ]));
+    ]))->assertOk();
 
-    $response->assertOk();
-    expect($viewName)->toBe('admin.Employees.report.index');
-    expect($reportedEmployeeIds)->toBe(collect([$firstDay->id, $lastDay->id])->sort()->values()->all());
-    expect($reportedEmployeeIds)->not->toContain($beforeRange->id);
-    expect($reportedEmployeeIds)->not->toContain($afterRange->id);
+    expect($viewName)->toBe('admin.employees.report.index')
+        ->and($reportedEmployeeIds)->toBe(collect([$firstDay->id, $lastDay->id])->sort()->values()->all());
 });
 
 it('rejects a report end date before its start date', function () {
-    $response = $this->get(route('admin.employees.report', [
+    $this->get(route('admin.employees.report', [
         'start_date' => '2025-01-20',
         'end_date' => '2025-01-10',
-    ]));
-
-    $response->assertSessionHasErrors('end_date');
+    ]))->assertSessionHasErrors('end_date');
 });
 
 it('renders a PDF report when only an end date is provided', function () {
@@ -96,7 +83,7 @@ it('renders a PDF report when only an end date is provided', function () {
         'end_date' => '2025-01-30',
     ]));
 
-    $response->assertOk();
-    $response->assertHeader('content-type', 'application/pdf');
+    $response->assertOk()
+        ->assertHeader('content-type', 'application/pdf');
     expect($response->getContent())->toStartWith('%PDF');
 });

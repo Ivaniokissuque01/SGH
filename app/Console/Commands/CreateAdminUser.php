@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Profile;
 use App\Models\User;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -46,12 +47,22 @@ class CreateAdminUser extends Command
             return self::FAILURE;
         }
 
-        $user = new User([
+        $adminProfile = Profile::query()->firstOrCreate(
+            ['slug' => 'administrador'],
+            [
+                'name' => 'Administrador',
+                'description' => 'Acesso total à gestão do sistema, configurações e relatórios.',
+                'is_system' => true,
+            ],
+        );
+
+        User::query()->create([
+            'profile_id' => $adminProfile->id,
             'name' => $name,
             'email' => $email,
             'password' => $password,
+            'is_active' => true,
         ]);
-        $user->forceFill(['is_admin' => true])->save();
 
         $this->info('Conta de administrador criada com sucesso.');
 

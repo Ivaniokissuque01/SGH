@@ -13,7 +13,7 @@
             <div class="card-header d-flex justify-content-between align-items-center">
                 <div>
                     <h4 class="card-title mb-1">{{ $paymentMethod->name }}</h4>
-                    <span>ID {{ $paymentMethod->id }}</span>
+                    <span class="lg-mono">{{ $paymentMethod->code ?: 'ID '.$paymentMethod->id }}</span>
                 </div>
                 <span class="badge {{ $paymentMethod->active ? 'bg-success' : 'bg-secondary' }}">
                     {{ $paymentMethod->active ? 'Activo' : 'Inactivo' }}
@@ -23,6 +23,12 @@
                 <dl class="row">
                     <dt class="col-sm-4">Nome</dt>
                     <dd class="col-sm-8">{{ $paymentMethod->name }}</dd>
+
+                    <dt class="col-sm-4">Código</dt>
+                    <dd class="col-sm-8 lg-mono">{{ $paymentMethod->code ?: '—' }}</dd>
+
+                    <dt class="col-sm-4">Exige referência</dt>
+                    <dd class="col-sm-8">{{ $paymentMethod->requires_reference ? 'Sim' : 'Não' }}</dd>
 
                     <dt class="col-sm-4">Estado</dt>
                     <dd class="col-sm-8">{{ $paymentMethod->active ? 'Activo' : 'Inactivo' }}</dd>

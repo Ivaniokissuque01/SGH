@@ -2,13 +2,14 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Profile;
 use App\Models\User;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
 #[Signature('users:promote-admin {email : E-mail da conta existente}')]
-#[Description('Promove uma conta existente a administradora')]
+#[Description('Promove uma conta existente ao perfil Administrador')]
 class PromoteUserToAdmin extends Command
 {
     public function handle(): int
@@ -28,7 +29,16 @@ class PromoteUserToAdmin extends Command
             return self::SUCCESS;
         }
 
-        $user->forceFill(['is_admin' => true])->save();
+        $adminProfile = Profile::query()->firstOrCreate(
+            ['slug' => 'administrador'],
+            [
+                'name' => 'Administrador',
+                'description' => 'Acesso total à gestão do sistema, configurações e relatórios.',
+                'is_system' => true,
+            ],
+        );
+
+        $user->update(['profile_id' => $adminProfile->id]);
 
         $this->info('Acesso de administrador concedido.');
 

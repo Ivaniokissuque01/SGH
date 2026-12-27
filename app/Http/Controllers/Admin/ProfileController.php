@@ -3,30 +3,32 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreProfileRequest;
+use App\Http\Requests\Admin\UpdateProfileRequest;
+use App\Models\Permission;
 use App\Models\Profile;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
+use Illuminate\Http\Response;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
-    /**
-     * Display profiles with optional search.
-     */
     public function index(Request $request): View
     {
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:255'],
-        ], $this->validationMessages());
+        ]);
 
         $filters['search'] = trim($filters['search'] ?? '');
 
         return view('admin.profiles.list.index', [
             'profiles' => $this->filteredProfiles($filters)
+                ->withCount(['permissions', 'users'])
                 ->latest()
                 ->paginate(10)
                 ->withQueryString(),
@@ -34,23 +36,23 @@ class ProfileController extends Controller
         ]);
     }
 
-    /**
-     * Show the profile registration form.
-     */
     public function create(): View
     {
-        return view('admin.profiles.create.index');
+        return view('admin.profiles.create.index', [
+            'permissionsByModule' => Permission::query()->orderBy('module')->orderBy('name')->get()->groupBy('module'),
+        ]);
     }
 
-    /**
-     * Store a newly registered profile.
-     */
-    public function store(Request $request): RedirectResponse
+    public function store(StoreProfileRequest $request): RedirectResponse
     {
-        $validated = $request->validate($this->profileRules(), $this->validationMessages());
+        $validated = $request->validated();
+        $permissionIds = $validated['permissions'] ?? [];
+        unset($validated['permissions']);
+        $validated['slug'] = Str::slug($validated['name']);
 
         try {
-            Profile::query()->create($validated);
+            $profile = Profile::query()->create($validated);
+            $profile->permissions()->sync($permissionIds);
         } catch (QueryException $exception) {
             report($exception);
 
@@ -64,34 +66,37 @@ class ProfileController extends Controller
             ->with('success', 'Perfil cadastrado com sucesso.');
     }
 
-    /**
-     * Display a profile's details.
-     */
     public function show(Profile $profile): View
     {
+        $profile->load(['permissions' => fn ($query) => $query->orderBy('module')->orderBy('name')]);
+
         return view('admin.profiles.details.index', compact('profile'));
     }
 
-    /**
-     * Show the profile edit form.
-     */
     public function edit(Profile $profile): View
     {
-        return view('admin.profiles.edit.index', compact('profile'));
+        $profile->load('permissions');
+
+        return view('admin.profiles.edit.index', [
+            'profile' => $profile,
+            'permissionsByModule' => Permission::query()->orderBy('module')->orderBy('name')->get()->groupBy('module'),
+            'selectedPermissionIds' => $profile->permissions->pluck('id')->all(),
+        ]);
     }
 
-    /**
-     * Update a profile.
-     */
-    public function update(Request $request, Profile $profile): RedirectResponse
+    public function update(UpdateProfileRequest $request, Profile $profile): RedirectResponse
     {
-        $validated = $request->validate(
-            $this->profileRules($profile),
-            $this->validationMessages(),
-        );
+        $validated = $request->validated();
+        $permissionIds = $validated['permissions'] ?? [];
+        unset($validated['permissions']);
+
+        if (! $profile->is_system) {
+            $validated['slug'] = Str::slug($validated['name']);
+        }
 
         try {
             $profile->update($validated);
+            $profile->permissions()->sync($permissionIds);
         } catch (QueryException $exception) {
             report($exception);
 
@@ -105,11 +110,16 @@ class ProfileController extends Controller
             ->with('success', 'Perfil actualizado com sucesso.');
     }
 
-    /**
-     * Delete a profile.
-     */
     public function destroy(Profile $profile): RedirectResponse
     {
+        if ($profile->is_system) {
+            return back()->with('error', 'Não é possível eliminar um perfil base do sistema.');
+        }
+
+        if ($profile->users()->exists()) {
+            return back()->with('error', 'Não é possível eliminar um perfil com utilizadores associados.');
+        }
+
         try {
             $profile->delete();
         } catch (QueryException $exception) {
@@ -123,31 +133,22 @@ class ProfileController extends Controller
             ->with('success', 'Perfil eliminado com sucesso.');
     }
 
-    /**
-     * Display a filtered profile report.
-     */
-    public function report(Request $request): View
+    public function report(Request $request): Response
     {
         $filters = $request->validate([
             'name' => ['nullable', 'string', 'max:255'],
             'start_date' => ['nullable', 'date_format:Y-m-d'],
-            'end_date' => ['nullable', 'date_format:Y-m-d'],
-        ], $this->validationMessages());
-
-        $startDate = $filters['start_date'] ?? null;
-        $endDate = $filters['end_date'] ?? null;
-
-        if ($startDate !== null && $endDate !== null && $endDate < $startDate) {
-            throw ValidationException::withMessages([
-                'end_date' => 'A data final deve ser igual ou posterior à data inicial.',
-            ]);
-        }
+            'end_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:start_date'],
+        ], [
+            'end_date.after_or_equal' => 'A data final deve ser igual ou posterior à data inicial.',
+        ]);
 
         $profiles = $this->filteredProfiles($filters)
+            ->withCount(['permissions', 'users'])
             ->orderBy('name')
             ->get();
 
-        return view('admin.profiles.report.index', [
+        return Pdf::loadView('admin.profiles.report.index', [
             'profiles' => $profiles,
             'filters' => $filters,
             'generatedAt' => now(),
@@ -155,23 +156,9 @@ class ProfileController extends Controller
             'profilesWithDescription' => $profiles->filter(
                 fn (Profile $profile): bool => filled($profile->description),
             )->count(),
-        ]);
-    }
-
-    /**
-     * @return array<string, array<int, mixed>>
-     */
-    private function profileRules(?Profile $profile = null): array
-    {
-        return [
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-                Rule::unique('profiles', 'name')->ignore($profile),
-            ],
-            'description' => ['nullable', 'string', 'max:5000'],
-        ];
+        ])
+            ->setPaper('a4', 'landscape')
+            ->download('relatorio-perfis.pdf');
     }
 
     /**
@@ -198,24 +185,5 @@ class ProfileController extends Controller
             ->when($filters['end_date'] ?? null, function (Builder $query, string $endDate): void {
                 $query->whereDate('created_at', '<=', $endDate);
             });
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    private function validationMessages(): array
-    {
-        return [
-            'name.required' => 'O nome do perfil é obrigatório.',
-            'name.string' => 'O nome do perfil deve ser um texto.',
-            'name.max' => 'O nome do perfil não pode exceder 255 caracteres.',
-            'name.unique' => 'Já existe um perfil com este nome.',
-            'description.string' => 'A descrição deve ser um texto.',
-            'description.max' => 'A descrição não pode exceder 5000 caracteres.',
-            'search.string' => 'A pesquisa deve ser um texto.',
-            'search.max' => 'A pesquisa não pode exceder 255 caracteres.',
-            'start_date.date_format' => 'A data inicial é inválida.',
-            'end_date.date_format' => 'A data final é inválida.',
-        ];
     }
 }

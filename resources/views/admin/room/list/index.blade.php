@@ -19,16 +19,16 @@
             </div>
         </div>
 
-        {{-- Interactive Liquid Glass Filter Pills (Status + Floor) --}}
         @php
             $floors = $rooms->pluck('floor')->unique()->sort()->values();
             $quickStatuses = [
                 '' => 'Todos os estados',
-                \App\Models\Room::STATUS_AVAILABLE => 'Disponível',
-                \App\Models\Room::STATUS_OCCUPIED => 'Ocupado',
-                \App\Models\Room::STATUS_CLEANING => 'Limpeza',
-                \App\Models\Room::STATUS_MAINTENANCE => 'Manutenção',
+                \App\Enums\RoomStatus::Available->value => 'Disponível',
+                \App\Enums\RoomStatus::Occupied->value => 'Ocupado',
+                \App\Enums\RoomStatus::Cleaning->value => 'Limpeza',
+                \App\Enums\RoomStatus::Maintenance->value => 'Manutenção',
             ];
+            $statusValues = array_map(fn (\App\Enums\RoomStatus $status): string => $status->value, $statuses);
         @endphp
 
         <div class="glass-card p-3 mb-4">
@@ -36,7 +36,7 @@
                 <div class="lg-filter-bar" role="group" aria-label="Filtrar por estado">
                     @foreach ($quickStatuses as $statusValue => $statusLabel)
                         <a
-                            href="{{ route('admin.rooms.index', array_filter(['search' => $search, 'room_type' => $filters['room_type'] ?? null, 'status' => $statusValue ?: null])) }}"
+                            href="{{ route('admin.rooms.index', array_filter(['search' => $search, 'room_type_id' => $filters['room_type_id'] ?? null, 'status' => $statusValue ?: null])) }}"
                             class="lg-filter-pill {{ ($filters['status'] ?? '') === $statusValue ? 'is-active' : '' }}"
                         >
                             {{ $statusLabel }}
@@ -68,10 +68,10 @@
                 </div>
                 <div class="col-md-3">
                     <label for="room-type-filter" class="form-label">Tipo de quarto</label>
-                    <select id="room-type-filter" name="room_type" class="form-control">
+                    <select id="room-type-filter" name="room_type_id" class="form-control">
                         <option value="">Todos os tipos</option>
                         @foreach ($roomTypes as $roomType)
-                            <option value="{{ $roomType }}" @selected(($filters['room_type'] ?? '') === $roomType)>{{ $roomType }}</option>
+                            <option value="{{ $roomType->id }}" @selected((string) ($filters['room_type_id'] ?? '') === (string) $roomType->id)>{{ $roomType->name }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -80,7 +80,7 @@
                     <select id="room-status-filter" name="status" class="form-control">
                         <option value="">Todos os estados</option>
                         @foreach ($statuses as $status)
-                            <option value="{{ $status }}" @selected(($filters['status'] ?? '') === $status)>{{ $status }}</option>
+                            <option value="{{ $status->value }}" @selected(($filters['status'] ?? '') === $status->value)>{{ $status->label() }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -96,10 +96,10 @@
                 <div class="row g-3 align-items-end">
                     <div class="col-sm-6 col-lg-2">
                         <label for="report-room-type" class="form-label">Tipo no relatório</label>
-                        <select id="report-room-type" name="room_type" class="form-control">
+                        <select id="report-room-type" name="room_type_id" class="form-control">
                             <option value="">Todos os tipos</option>
                             @foreach ($roomTypes as $roomType)
-                                <option value="{{ $roomType }}">{{ $roomType }}</option>
+                                <option value="{{ $roomType->id }}">{{ $roomType->name }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -108,7 +108,7 @@
                         <select id="report-room-status" name="status" class="form-control">
                             <option value="">Todos os estados</option>
                             @foreach ($statuses as $status)
-                                <option value="{{ $status }}">{{ $status }}</option>
+                                <option value="{{ $status->value }}">{{ $status->label() }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -140,10 +140,10 @@
                         data-room-tile
                         data-room-number="{{ $room->room_number }}"
                         data-room-code="{{ $room->room_code }}"
-                        data-room-type="{{ $room->room_type }}"
-                        data-room-status="{{ $room->status }}"
+                        data-room-type="{{ $room->roomType?->name ?? '—' }}"
+                        data-room-status="{{ $room->status->value }}"
                         data-room-capacity="{{ $room->capacity }}"
-                        data-room-price="{{ number_format((float) $room->price_per_night, 2, ',', '.') }} Kz"
+                        data-room-price="{{ number_format((float) $room->effective_price, 2, ',', '.') }} Kz"
                         data-room-show-url="{{ route('admin.rooms.show', $room) }}"
                         data-room-edit-url="{{ route('admin.rooms.edit', $room) }}"
                         data-room-status-url="{{ route('admin.rooms.status', $room) }}"
@@ -178,13 +178,13 @@
                                                 <label for="room-status-{{ $room->id }}" class="form-label">Alterar estado</label>
                                                 <select id="room-status-{{ $room->id }}" name="status" class="form-control form-control-sm mb-2">
                                                     @foreach ($statuses as $status)
-                                                        <option value="{{ $status }}" @selected($room->status === $status)>{{ $status }}</option>
+                                                        <option value="{{ $status->value }}" @selected($room->status === $status)>{{ $status->label() }}</option>
                                                     @endforeach
                                                 </select>
                                                 <button type="submit" class="btn btn-primary btn-sm w-100">Guardar estado</button>
                                             </form>
                                         </li>
-                                        @if ($room->status !== \App\Models\Room::STATUS_INACTIVE)
+                                        @if ($room->status !== \App\Enums\RoomStatus::Inactive)
                                             <li>
                                                 <form action="{{ route('admin.rooms.deactivate', $room) }}" method="POST" onsubmit="return confirm('Tem a certeza de que deseja desactivar este quarto?');">
                                                     @csrf
@@ -196,17 +196,17 @@
                                     </ul>
                                 </div>
                                 <div class="content">
-                                    <span class="badge" style="{{ $statusBadgeStyles[$room->status] ?? '' }}">{{ $room->status }}</span>
+                                    <span class="badge" style="{{ $room->status->badgeStyle() }}">{{ $room->status->label() }}</span>
                                     <h3 class="font-w500 text-white pt-2 pb-1 m-0">
                                         <a href="{{ route('admin.rooms.show', $room) }}" onclick="event.stopPropagation();">Quarto {{ $room->room_number }}</a>
                                     </h3>
-                                    <span class="font-w400 text-white lg-mono" style="font-size:0.78rem;">{{ $room->room_code }} · {{ $room->room_type }}</span>
+                                    <span class="font-w400 text-white lg-mono" style="font-size:0.78rem;">{{ $room->room_code }} · {{ $room->roomType?->name ?? '—' }}</span>
                                 </div>
                             </div>
                             <ul class="feature-list list-unstyled mb-0">
                                 <li>Piso <span class="lg-mono">{{ $room->floor }}</span></li>
                                 <li>Capacidade <span class="lg-mono">{{ $room->capacity }} {{ $room->capacity === 1 ? 'hóspede' : 'hóspedes' }}</span></li>
-                                <li>Por noite <span class="lg-mono">{{ number_format((float) $room->price_per_night, 2, ',', '.') }} Kz</span></li>
+                                <li>Por noite <span class="lg-mono">{{ number_format((float) $room->effective_price, 2, ',', '.') }} Kz</span></li>
                             </ul>
                         </div>
                     </div>
@@ -229,7 +229,7 @@
 <script>
     document.addEventListener('DOMContentLoaded', () => {
         const csrfToken = @json(csrf_token());
-        const statuses = @json($statuses);
+        const statuses = @json($statusValues);
 
         document.querySelectorAll('[data-floor-filter]').forEach((btn) => {
             btn.addEventListener('click', () => {

@@ -1,7 +1,7 @@
 @extends('layouts.main')
 
-@section('title', 'Hóspedes')
-@section('page_title', 'Gestão de hóspedes')
+@section('title', 'Hóspedes & Clientes')
+@section('page_title', 'Gestão de hóspedes e clientes')
 
 @section('content')
     <div class="container-fluid">
@@ -24,8 +24,8 @@
 
         <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
             <div>
-                <h2 class="font-w500 mb-1">Hóspedes</h2>
-                <p class="mb-0">Consulte e gira o registo de hóspedes do hotel.</p>
+                <h2 class="font-w500 mb-1">Hóspedes & Clientes</h2>
+                <p class="mb-0">Registo unificado de hóspedes particulares e clientes empresariais.</p>
             </div>
             <a href="{{ route('admin.guests.create') }}" class="btn btn-primary mt-3 mt-md-0">
                 Cadastrar hóspede
@@ -33,7 +33,7 @@
         </div>
 
         <form action="{{ route('admin.guests.index') }}" method="GET" class="row g-3 align-items-end mb-4">
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <label for="guest-search" class="form-label">Pesquisar</label>
                 <input
                     id="guest-search"
@@ -41,16 +41,27 @@
                     name="search"
                     value="{{ $filters['search'] ?? '' }}"
                     class="form-control"
-                    placeholder="Nome, documento, e-mail ou telefone"
+                    placeholder="Código, nome, NIF, documento ou e-mail"
                 >
             </div>
-            <div class="col-md-3">
-                <label for="guest-document-type" class="form-label">Tipo de documento</label>
+            <div class="col-md-2">
+                <label for="guest-type" class="form-label">Tipo</label>
+                <select id="guest-type" name="type" class="form-control">
+                    <option value="">Todos</option>
+                    @foreach ($guestTypes as $guestType)
+                        <option value="{{ $guestType->value }}" @selected(($filters['type'] ?? '') === $guestType->value)>
+                            {{ $guestType->label() }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="guest-document-type" class="form-label">Documento</label>
                 <select id="guest-document-type" name="document_type" class="form-control">
                     <option value="">Todos os tipos</option>
                     @foreach ($documentTypes as $documentType)
-                        <option value="{{ $documentType }}" @selected(($filters['document_type'] ?? '') === $documentType)>
-                            {{ $documentType }}
+                        <option value="{{ $documentType->value }}" @selected(($filters['document_type'] ?? '') === $documentType->value)>
+                            {{ $documentType->label() }}
                         </option>
                     @endforeach
                 </select>
@@ -74,26 +85,22 @@
 
         <form id="relatorio" action="{{ route('admin.guests.report') }}" method="GET" class="card mb-4">
             <div class="card-header">
-                <h4 class="card-title mb-0">Relatório de hóspedes</h4>
+                <h4 class="card-title mb-0">Relatório PDF de hóspedes e clientes</h4>
             </div>
             <div class="card-body">
                 <div class="row g-3 align-items-end">
                     <div class="col-sm-6 col-lg-3">
-                        <label for="report-guest-search" class="form-label">Nome ou documento</label>
-                        <input id="report-guest-search" name="search" class="form-control" placeholder="Todos os hóspedes">
+                        <label for="report-guest-search" class="form-label">Nome, NIF ou documento</label>
+                        <input id="report-guest-search" name="search" class="form-control" placeholder="Todos os registos">
                     </div>
                     <div class="col-sm-6 col-lg-2">
-                        <label for="report-guest-document-type" class="form-label">Tipo de documento</label>
-                        <select id="report-guest-document-type" name="document_type" class="form-control">
-                            <option value="">Todos os tipos</option>
-                            @foreach ($documentTypes as $documentType)
-                                <option value="{{ $documentType }}">{{ $documentType }}</option>
+                        <label for="report-guest-type" class="form-label">Tipo</label>
+                        <select id="report-guest-type" name="type" class="form-control">
+                            <option value="">Todos</option>
+                            @foreach ($guestTypes as $guestType)
+                                <option value="{{ $guestType->value }}">{{ $guestType->label() }}</option>
                             @endforeach
                         </select>
-                    </div>
-                    <div class="col-sm-6 col-lg-2">
-                        <label for="report-guest-nationality" class="form-label">Nacionalidade</label>
-                        <input id="report-guest-nationality" name="nationality" class="form-control" placeholder="Todas">
                     </div>
                     <div class="col-sm-6 col-lg-2">
                         <label for="report-start-date" class="form-label">Registo desde</label>
@@ -103,8 +110,8 @@
                         <label for="report-end-date" class="form-label">Registo até</label>
                         <input id="report-end-date" type="date" name="end_date" class="form-control">
                     </div>
-                    <div class="col-lg-1">
-                        <button type="submit" class="btn btn-primary w-100">Gerar</button>
+                    <div class="col-lg-3">
+                        <button type="submit" class="btn btn-primary w-100">Gerar PDF</button>
                     </div>
                 </div>
             </div>
@@ -120,28 +127,39 @@
                     <table class="table table-hover">
                         <thead>
                             <tr>
-                                <th>ID</th>
-                                <th>Nome</th>
-                                <th>Tipo de documento</th>
-                                <th>Documento</th>
+                                <th>Código</th>
+                                <th>Tipo</th>
+                                <th>Nome / Empresa</th>
+                                <th>Documento / NIF</th>
                                 <th>Telefone</th>
                                 <th>E-mail</th>
-                                <th>Data de nascimento</th>
-                                <th>Nacionalidade</th>
+                                <th>Estado</th>
                                 <th>Acções</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach ($guests as $guest)
                                 <tr>
-                                    <td>{{ $guest->id }}</td>
-                                    <td>{{ $guest->name }}</td>
-                                    <td>{{ $guest->document_type }}</td>
-                                    <td>{{ $guest->document_number }}</td>
+                                    <td class="lg-mono">{{ $guest->guest_code }}</td>
+                                    <td><span class="lg-pill {{ $guest->type === \App\Enums\GuestType::Corporate ? 'lg-pill-gold' : 'lg-pill-slate' }}">{{ $guest->type->label() }}</span></td>
+                                    <td>
+                                        <div class="fw-semibold">{{ $guest->name }}</div>
+                                        @if ($guest->company_name)
+                                            <small class="text-muted">{{ $guest->company_name }}</small>
+                                        @endif
+                                    </td>
+                                    <td class="lg-mono">
+                                        @if ($guest->tax_id)
+                                            NIF: {{ $guest->tax_id }}
+                                        @elseif ($guest->document_number)
+                                            {{ $guest->document_number }}
+                                        @else
+                                            —
+                                        @endif
+                                    </td>
                                     <td>{{ $guest->phone }}</td>
-                                    <td>{{ $guest->email }}</td>
-                                    <td>{{ $guest->birth_date->format('d/m/Y') }}</td>
-                                    <td>{{ $guest->nationality }}</td>
+                                    <td>{{ $guest->email ?: '—' }}</td>
+                                    <td><span class="lg-pill {{ $guest->status === \App\Enums\EntityStatus::Active ? 'lg-pill-emerald' : 'lg-pill-crimson' }}">{{ $guest->status->label() }}</span></td>
                                     <td>
                                         <div class="d-flex flex-wrap gap-1">
                                             <a href="{{ route('admin.guests.show', $guest) }}" class="btn btn-sm btn-info">Detalhes</a>
@@ -149,7 +167,7 @@
                                             <form
                                                 action="{{ route('admin.guests.destroy', $guest) }}"
                                                 method="POST"
-                                                onsubmit="return confirm('Tem a certeza de que deseja eliminar este hóspede?');"
+                                                onsubmit="return confirm('Tem a certeza de que deseja eliminar este registo?');"
                                             >
                                                 @csrf
                                                 @method('DELETE')

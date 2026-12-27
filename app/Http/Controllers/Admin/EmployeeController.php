@@ -2,22 +2,31 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\EntityStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreEmployeeRequest;
+use App\Http\Requests\Admin\UpdateEmployeeRequest;
 use App\Models\Employee;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
 
 class EmployeeController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): View
     {
-        $search = $request->input('search');
+        $search = trim((string) $request->input('search', ''));
 
         $employees = Employee::query()
-            ->when($search, function ($query) use ($search) {
-                $query->where(function ($q) use ($search) {
-                    $q->where('name', 'like', "%{$search}%")
+            ->when($search !== '', function (Builder $query) use ($search): void {
+                $query->where(function (Builder $query) use ($search): void {
+                    $query->where('employee_code', 'like', "%{$search}%")
+                        ->orWhere('name', 'like', "%{$search}%")
+                        ->orWhere('role_title', 'like', "%{$search}%")
                         ->orWhere('phone', 'like', "%{$search}%");
                 });
             })
@@ -25,71 +34,55 @@ class EmployeeController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('admin.Employees.list.index', compact(
-            'employees', 'search'
-        ));
+        return view('admin.employees.list.index', compact('employees', 'search'));
     }
 
-    public function create()
+    public function create(): View
     {
-        return view('admin.Employees.create.index');
-    }
-
-    public function store(Request $request)
-    {
-        $data = $request->validate([
-            'name' => 'required|string|max:255',
-            'phone' => 'required|string|max:30',
-            'admission_date' => 'required|date',
-            'status' => 'required|in:active,inactive',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+        return view('admin.employees.create.index', [
+            'statuses' => EntityStatus::cases(),
         ]);
+    }
+
+    public function store(StoreEmployeeRequest $request): RedirectResponse
+    {
+        $data = $request->validated();
 
         if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')
-                ->store('employees', 'public');
+            $data['image'] = $request->file('image')->store('employees', 'public');
         }
 
-        Employee::create($data);
+        Employee::query()->create($data);
 
         return redirect()
             ->route('admin.employees.index')
             ->with('success', 'Funcionário cadastrado com sucesso!');
     }
 
-    public function show(Employee $employee)
+    public function show(Employee $employee): View
     {
-        return view('admin.Employees.details.index', compact(
-            'employee'
-        ));
+        return view('admin.employees.details.index', compact('employee'));
     }
 
-    public function edit(Employee $employee)
+    public function edit(Employee $employee): View
     {
-        return view('admin.Employees.edit.index', compact(
-            'employee'
-        ));
-    }
-
-    public function update(Request $request, Employee $employee)
-    {
-        $data = $request->validate([
-            'name' => 'required|string|max:255',
-            'phone' => 'required|string|max:30',
-            'admission_date' => 'required|date',
-            'status' => 'required|in:active,inactive',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+        return view('admin.employees.edit.index', [
+            'employee' => $employee,
+            'statuses' => EntityStatus::cases(),
         ]);
+    }
+
+    public function update(UpdateEmployeeRequest $request, Employee $employee): RedirectResponse
+    {
+        $data = $request->validated();
 
         if ($request->hasFile('image')) {
             $oldImage = $employee->image;
-
-            $data['image'] = $request->file('image')
-                ->store('employees', 'public');
+            $data['image'] = $request->file('image')->store('employees', 'public');
 
             $employee->update($data);
 
-            if ($oldImage) {
+            if ($oldImage !== null) {
                 Storage::disk('public')->delete($oldImage);
             }
         } else {
@@ -102,59 +95,47 @@ class EmployeeController extends Controller
             ->with('success', 'Funcionário atualizado com sucesso!');
     }
 
-    public function toggleStatus(Employee $employee)
+    public function toggleStatus(Employee $employee): RedirectResponse
     {
-        $employee->update([
-            'status' => $employee->status === 'active'
-                ? 'inactive'
-                : 'active',
-        ]);
+        $newStatus = $employee->status === EntityStatus::Active
+            ? EntityStatus::Inactive
+            : EntityStatus::Active;
 
-        return back()->with(
-            'success',
-            'Estado do funcionário alterado!'
-        );
+        $employee->update(['status' => $newStatus]);
+
+        return back()->with('success', 'Estado do funcionário alterado!');
     }
 
-    public function report(Request $request)
+    public function report(Request $request): Response
     {
         $filters = $request->validate([
             'start_date' => ['nullable', 'date'],
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
+        ], [
+            'end_date.after_or_equal' => 'A data final deve ser igual ou posterior à data inicial.',
         ]);
 
-        $search = $request->input('search');
+        $search = trim((string) $request->input('search', ''));
 
         $employees = Employee::query()
-            ->when($search, function ($query) use ($search) {
-                $query->where(function ($q) use ($search) {
-                    $q->where('name', 'like', "%{$search}%")
+            ->when($search !== '', function (Builder $query) use ($search): void {
+                $query->where(function (Builder $query) use ($search): void {
+                    $query->where('employee_code', 'like', "%{$search}%")
+                        ->orWhere('name', 'like', "%{$search}%")
                         ->orWhere('phone', 'like', "%{$search}%");
                 });
             })
-            ->when(
-                $filters['start_date'] ?? null,
-                fn ($query, $startDate) => $query->whereDate(
-                    'admission_date',
-                    '>=',
-                    $startDate
-                )
-            )
-            ->when(
-                $filters['end_date'] ?? null,
-                fn ($query, $endDate) => $query->whereDate(
-                    'admission_date',
-                    '<=',
-                    $endDate
-                )
-            )
+            ->when($filters['start_date'] ?? null, fn (Builder $query, string $startDate) => $query->whereDate('admission_date', '>=', $startDate))
+            ->when($filters['end_date'] ?? null, fn (Builder $query, string $endDate) => $query->whereDate('admission_date', '<=', $endDate))
             ->latest()
             ->get();
 
-        return Pdf::loadView(
-            'admin.Employees.report.index',
-            compact('employees')
-        )->setPaper('a4', 'landscape')
+        return Pdf::loadView('admin.employees.report.index', [
+            'employees' => $employees,
+            'filters' => $filters,
+            'generatedAt' => now(),
+        ])
+            ->setPaper('a4', 'landscape')
             ->download('relatorio-funcionarios.pdf');
     }
 }
