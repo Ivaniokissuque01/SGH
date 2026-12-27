@@ -1,7 +1,7 @@
 @extends('layouts.main')
 
-@section('title', 'ServiÃ§os & Consumos â€” Hotel Miradouro')
-@section('page_title', 'ServiÃ§os & Consumos')
+@section('title', 'Serviços & Consumos — Hotel Miradouro')
+@section('page_title', 'Serviços & Consumos')
 
 @section('content')
     <div class="container-fluid">
@@ -24,18 +24,18 @@
 
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
             <div>
-                <h2 class="mb-1" style="font-size:1.35rem;font-weight:700;letter-spacing:-0.02em;">ServiÃ§os & Consumos</h2>
-                <p class="mb-0" style="color:var(--lg-ink-secondary);">CatÃ¡logo de serviÃ§os e consumos associados a reservas.</p>
+                <h2 class="mb-1" style="font-size:1.35rem;font-weight:700;letter-spacing:-0.02em;">Serviços & Consumos</h2>
+                <p class="mb-0" style="color:var(--lg-ink-secondary);">Catálogo de serviços e consumos associados a reservas.</p>
             </div>
             <a href="{{ route('admin.service-consumptions.create') }}" class="btn btn-primary">+ Registar consumo</a>
         </div>
 
         <details class="card mb-4">
-            <summary class="card-header" style="cursor:pointer;">Cadastrar serviÃ§o ou reserva</summary>
+            <summary class="card-header" style="cursor:pointer;">Cadastrar serviço ou reserva</summary>
             <div class="card-body">
                 <div class="row g-4">
                     <div class="col-lg-6">
-                        <h3 class="h5">Novo serviÃ§o</h3>
+                        <h3 class="h5">Novo serviço</h3>
                         <form action="{{ route('admin.services.store') }}" method="POST">
                             @csrf
                             <div class="mb-3">
@@ -50,31 +50,31 @@
                                     @error('category')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
                                 <div class="col-md-5">
-                                    <label for="service-unit-price" class="form-label">PreÃ§o unitÃ¡rio (Kz)</label>
+                                    <label for="service-unit-price" class="form-label">Preço unitário (Kz)</label>
                                     <input id="service-unit-price" type="number" name="unit_price" value="{{ old('unit_price') }}" class="form-control @error('unit_price') is-invalid @enderror" min="0" step="0.01" required>
                                     @error('unit_price')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
                             </div>
-                            <button type="submit" class="btn btn-primary mt-3">Guardar serviÃ§o</button>
+                            <button type="submit" class="btn btn-primary mt-3">Guardar serviço</button>
                         </form>
                     </div>
                     <div class="col-lg-6">
-                        <h3 class="h5">Nova referÃªncia de reserva</h3>
+                        <h3 class="h5">Nova referência de reserva</h3>
                         @if ($guests->isEmpty())
-                            <p class="text-muted">Registe primeiro um hÃ³spede para associar a reserva.</p>
-                            <a href="{{ route('admin.guests.create') }}" class="btn btn-secondary">Cadastrar hÃ³spede</a>
+                            <p class="text-muted">Registe primeiro um hóspede para associar a reserva.</p>
+                            <a href="{{ route('admin.guests.create') }}" class="btn btn-secondary">Cadastrar hóspede</a>
                         @else
                             <form action="{{ route('admin.reservations.store') }}" method="POST">
                                 @csrf
                                 <div class="mb-3">
-                                    <label for="reservation-code" class="form-label">CÃ³digo da reserva</label>
+                                    <label for="reservation-code" class="form-label">Código da reserva</label>
                                     <input id="reservation-code" name="code" value="{{ old('code') }}" class="form-control @error('code') is-invalid @enderror" required maxlength="30">
                                     @error('code')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
                                 <div class="mb-3">
-                                    <label for="reservation-guest" class="form-label">HÃ³spede</label>
+                                    <label for="reservation-guest" class="form-label">Hóspede</label>
                                     <select id="reservation-guest" name="guest_id" class="form-select @error('guest_id') is-invalid @enderror" required>
-                                        <option value="">Seleccione um hÃ³spede</option>
+                                        <option value="">Seleccione um hóspede</option>
                                         @foreach ($guests as $guest)
                                             <option value="{{ $guest->id }}" @selected((string) old('guest_id') === (string) $guest->id)>{{ $guest->name }} (ID {{ $guest->id }})</option>
                                         @endforeach
@@ -89,9 +89,9 @@
             </div>
         </details>
 
-        <h3 class="h5 mb-3">CatÃ¡logo de serviÃ§os</h3>
+        <h3 class="h5 mb-3">Catálogo de serviços</h3>
         @if ($services->isEmpty())
-            <div class="alert alert-info">Ainda nÃ£o existem serviÃ§os. Utilize o formulÃ¡rio acima para cadastrar o primeiro.</div>
+            <div class="alert alert-info">Ainda não existem serviços. Utilize o formulário acima para cadastrar o primeiro.</div>
         @else
             <div class="lg-kpi-grid mb-4">
                 @foreach ($services as $service)
@@ -110,15 +110,15 @@
         @if ($reservations->isNotEmpty())
             <div class="card mb-4">
                 <div class="card-header">
-                    <h3 class="card-title mb-0">Reservas disponÃ­veis para consumo</h3>
+                    <h3 class="card-title mb-0">Reservas disponíveis para consumo</h3>
                 </div>
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
                         <thead>
                             <tr>
                                 <th>ID</th>
-                                <th>CÃ³digo da reserva</th>
-                                <th>HÃ³spede</th>
+                                <th>Código da reserva</th>
+                                <th>Hóspede</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -145,13 +145,13 @@
                     <thead>
                         <tr>
                             <th>Reserva</th>
-                            <th>HÃ³spede</th>
-                            <th>ServiÃ§o</th>
+                            <th>Hóspede</th>
+                            <th>Serviço</th>
                             <th>Qtd.</th>
-                            <th>PreÃ§o unitÃ¡rio aplicado</th>
+                            <th>Preço unitário aplicado</th>
                             <th>Data / Hora</th>
                             <th class="text-end">Total</th>
-                            <th class="text-end">AcÃ§Ãµes</th>
+                            <th class="text-end">Acções</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -178,7 +178,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="text-center py-4 text-muted">Ainda nÃ£o existem consumos registados.</td>
+                                <td colspan="8" class="text-center py-4 text-muted">Ainda não existem consumos registados.</td>
                             </tr>
                         @endforelse
                     </tbody>

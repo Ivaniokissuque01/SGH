@@ -1,7 +1,7 @@
 @extends('layouts.main')
 
-@section('title', 'Editar consumo de serviÃ§o')
-@section('page_title', 'Editar consumo de serviÃ§o')
+@section('title', 'Editar consumo de serviço')
+@section('page_title', 'Editar consumo de serviço')
 
 @section('content')
     <div class="container-fluid">

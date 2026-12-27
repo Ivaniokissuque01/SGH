@@ -13,11 +13,11 @@ test('services and reservation references can be registered for consumption reco
 
     $this->post(route('admin.services.store'), [
         'name' => 'Lavandaria Express',
-        'category' => 'GovernanÃ§a',
+        'category' => 'Governança',
         'unit_price' => '18500.00',
     ])
         ->assertRedirect(route('admin.services.index'))
-        ->assertSessionHas('success', 'ServiÃ§o registado com sucesso.');
+        ->assertSessionHas('success', 'Serviço registado com sucesso.');
 
     $service = Service::query()->where('name', 'Lavandaria Express')->firstOrFail();
 
@@ -47,7 +47,7 @@ test('a consumption records its applied unit price and displays the related rese
 
     $this->get(route('admin.service-consumptions.create'))
         ->assertOk()
-        ->assertSee('PreÃ§o unitÃ¡rio aplicado');
+        ->assertSee('Preço unitário aplicado');
 
     $this->post(route('admin.service-consumptions.store'), [
         'reservation_id' => $reservation->id,
@@ -57,7 +57,7 @@ test('a consumption records its applied unit price and displays the related rese
         'consumed_at' => '2026-12-27T18:35',
     ])
         ->assertRedirect(route('admin.services.index'))
-        ->assertSessionHas('success', 'Consumo de serviÃ§o registado com sucesso.');
+        ->assertSessionHas('success', 'Consumo de serviço registado com sucesso.');
 
     $consumption = ServiceConsumption::query()->firstOrFail();
 
@@ -93,6 +93,20 @@ test('invalid consumption references and quantities are rejected without saving'
             'unit_price',
             'consumed_at',
         ]);
+
+    $reservation = Reservation::factory()->create();
+    $service = Service::factory()->create();
+
+    $this->from(route('admin.service-consumptions.create'))
+        ->post(route('admin.service-consumptions.store'), [
+            'reservation_id' => $reservation->id,
+            'service_id' => $service->id,
+            'quantity' => 1,
+            'unit_price' => '12.345',
+            'consumed_at' => '2026-12-27T18:35',
+        ])
+        ->assertRedirect(route('admin.service-consumptions.create'))
+        ->assertSessionHasErrors(['unit_price']);
 
     $this->assertDatabaseCount('service_consumptions', 0);
 });

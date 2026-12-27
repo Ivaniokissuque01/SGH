@@ -23,11 +23,6 @@ class OperationsController extends Controller
         return view('admin.checkin.list.index');
     }
 
-    public function services(): View
-    {
-        return view('admin.services.list.index');
-    }
-
     public function payments(): View
     {
         return view('admin.payments.list.index', [

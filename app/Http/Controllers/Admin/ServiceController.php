@@ -16,15 +16,16 @@ class ServiceController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255', Rule::unique('services', 'name')],
             'category' => ['required', 'string', 'max:100'],
-            'unit_price' => ['required', 'numeric', 'min:0', 'max:9999999999.99'],
+            'unit_price' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999.99'],
         ], [
-            'name.required' => 'O nome do serviÃ§o Ã© obrigatÃ³rio.',
-            'name.unique' => 'JÃ¡ existe um serviÃ§o com este nome.',
-            'category.required' => 'A categoria do serviÃ§o Ã© obrigatÃ³ria.',
-            'unit_price.required' => 'O preÃ§o do serviÃ§o Ã© obrigatÃ³rio.',
-            'unit_price.numeric' => 'O preÃ§o do serviÃ§o deve ser numÃ©rico.',
-            'unit_price.min' => 'O preÃ§o do serviÃ§o nÃ£o pode ser negativo.',
-            'unit_price.max' => 'O preÃ§o do serviÃ§o excede o limite permitido.',
+            'name.required' => 'O nome do serviço é obrigatório.',
+            'name.unique' => 'Já existe um serviço com este nome.',
+            'category.required' => 'A categoria do serviço é obrigatória.',
+            'unit_price.required' => 'O preço do serviço é obrigatório.',
+            'unit_price.numeric' => 'O preço do serviço deve ser numérico.',
+            'unit_price.decimal' => 'O preço do serviço pode ter no máximo duas casas decimais.',
+            'unit_price.min' => 'O preço do serviço não pode ser negativo.',
+            'unit_price.max' => 'O preço do serviço excede o limite permitido.',
         ]);
         $validated['active'] = true;
 
@@ -33,11 +34,11 @@ class ServiceController extends Controller
         } catch (QueryException $exception) {
             report($exception);
 
-            return back()->withInput()->with('error', 'Erro ao registar o serviÃ§o.');
+            return back()->withInput()->with('error', 'Erro ao registar o serviço.');
         }
 
         return redirect()
             ->route('admin.services.index')
-            ->with('success', 'ServiÃ§o registado com sucesso.');
+            ->with('success', 'Serviço registado com sucesso.');
     }
 }

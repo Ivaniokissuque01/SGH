@@ -1,7 +1,7 @@
 @extends('layouts.main')
 
 @section('title', 'Detalhes do consumo')
-@section('page_title', 'Detalhes do consumo de serviÃ§o')
+@section('page_title', 'Detalhes do consumo de serviço')
 
 @section('content')
     <div class="container-fluid">
@@ -24,23 +24,23 @@
                     <dt class="col-sm-4">Reserva</dt>
                     <dd class="col-sm-8">{{ $serviceConsumption->reservation->code }} (ID {{ $serviceConsumption->reservation_id }})</dd>
 
-                    <dt class="col-sm-4">HÃ³spede</dt>
+                    <dt class="col-sm-4">Hóspede</dt>
                     <dd class="col-sm-8">{{ $serviceConsumption->reservation->guest->name }}</dd>
 
-                    <dt class="col-sm-4">ServiÃ§o</dt>
+                    <dt class="col-sm-4">Serviço</dt>
                     <dd class="col-sm-8">{{ $serviceConsumption->service->name }} (ID {{ $serviceConsumption->service_id }})</dd>
 
                     <dt class="col-sm-4">Quantidade</dt>
                     <dd class="col-sm-8">{{ $serviceConsumption->quantity }}</dd>
 
-                    <dt class="col-sm-4">PreÃ§o unitÃ¡rio aplicado</dt>
+                    <dt class="col-sm-4">Preço unitário aplicado</dt>
                     <dd class="col-sm-8">{{ number_format((float) $serviceConsumption->unit_price, 2, ',', '.') }} Kz</dd>
 
                     <dt class="col-sm-4">Data e hora do consumo</dt>
                     <dd class="col-sm-8">{{ $serviceConsumption->consumed_at->format('d/m/Y H:i') }}</dd>
                 </dl>
                 <a href="{{ route('admin.service-consumptions.edit', $serviceConsumption) }}" class="btn btn-primary">Editar consumo</a>
-                <a href="{{ route('admin.services.index') }}" class="btn btn-secondary">Voltar Ã  lista</a>
+                <a href="{{ route('admin.services.index') }}" class="btn btn-secondary">Voltar à lista</a>
             </div>
         </div>
     </div>

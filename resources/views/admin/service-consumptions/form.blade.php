@@ -11,8 +11,8 @@
 
     @if ($reservations->isEmpty() || $services->isEmpty())
         <div class="alert alert-warning">
-            Para registar um consumo, cadastre pelo menos uma reserva e um serviÃ§o na
-            <a href="{{ route('admin.services.index') }}">pÃ¡gina de ServiÃ§os & Consumos</a>.
+            Para registar um consumo, cadastre pelo menos uma reserva e um serviço na
+            <a href="{{ route('admin.services.index') }}">página de Serviços & Consumos</a>.
         </div>
     @endif
 
@@ -23,7 +23,7 @@
                 <option value="">Seleccione uma reserva</option>
                 @foreach ($reservations as $reservation)
                     <option value="{{ $reservation->id }}" @selected((string) old('reservation_id', $serviceConsumption?->reservation_id) === (string) $reservation->id)>
-                        {{ $reservation->code }} â€” {{ $reservation->guest->name }} (ID {{ $reservation->id }})
+                        {{ $reservation->code }} — {{ $reservation->guest->name }} (ID {{ $reservation->id }})
                     </option>
                 @endforeach
             </select>
@@ -31,12 +31,12 @@
         </div>
 
         <div class="col-md-6">
-            <label for="service_id" class="form-label">ServiÃ§o</label>
+            <label for="service_id" class="form-label">Serviço</label>
             <select id="service_id" name="service_id" class="form-select @error('service_id') is-invalid @enderror" required>
-                <option value="">Seleccione um serviÃ§o</option>
+                <option value="">Seleccione um serviço</option>
                 @foreach ($services as $service)
                     <option value="{{ $service->id }}" data-price="{{ $service->unit_price }}" @selected((string) old('service_id', $serviceConsumption?->service_id) === (string) $service->id)>
-                        {{ $service->name }} â€” {{ number_format((float) $service->unit_price, 2, ',', '.') }} Kz (ID {{ $service->id }})
+                        {{ $service->name }} — {{ number_format((float) $service->unit_price, 2, ',', '.') }} Kz (ID {{ $service->id }})
                     </option>
                 @endforeach
             </select>
@@ -50,10 +50,10 @@
         </div>
 
         <div class="col-md-4">
-            <label for="unit_price" class="form-label">PreÃ§o unitÃ¡rio aplicado (Kz)</label>
+            <label for="unit_price" class="form-label">Preço unitário aplicado (Kz)</label>
             <input id="unit_price" type="number" name="unit_price" value="{{ old('unit_price', $serviceConsumption?->unit_price) }}" class="form-control @error('unit_price') is-invalid @enderror" min="0" max="9999999999.99" step="0.01" required>
             @error('unit_price')<div class="invalid-feedback">{{ $message }}</div>@enderror
-            <div class="form-text">O valor fica guardado neste consumo, mesmo que o preÃ§o do serviÃ§o mude.</div>
+            <div class="form-text">O valor fica guardado neste consumo, mesmo que o preço do serviço mude.</div>
         </div>
 
         <div class="col-md-4">
@@ -65,7 +65,7 @@
 
     <div class="mt-4">
         <button type="submit" class="btn btn-primary" @disabled($reservations->isEmpty() || $services->isEmpty())>
-            {{ $isEditing ? 'Guardar alteraÃ§Ãµes' : 'Registar consumo' }}
+            {{ $isEditing ? 'Guardar alterações' : 'Registar consumo' }}
         </button>
         <a href="{{ route('admin.services.index') }}" class="btn btn-secondary">Cancelar</a>
     </div>

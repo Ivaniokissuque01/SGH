@@ -17,10 +17,10 @@ class ReservationController extends Controller
             'code' => ['required', 'string', 'max:30', Rule::unique('reservations', 'code')],
             'guest_id' => ['required', 'integer', 'exists:guests,id'],
         ], [
-            'code.required' => 'O cÃ³digo da reserva Ã© obrigatÃ³rio.',
-            'code.unique' => 'JÃ¡ existe uma reserva com este cÃ³digo.',
-            'guest_id.required' => 'O hÃ³spede da reserva Ã© obrigatÃ³rio.',
-            'guest_id.exists' => 'O hÃ³spede seleccionado nÃ£o existe.',
+            'code.required' => 'O código da reserva é obrigatório.',
+            'code.unique' => 'Já existe uma reserva com este código.',
+            'guest_id.required' => 'O hóspede da reserva é obrigatório.',
+            'guest_id.exists' => 'O hóspede seleccionado não existe.',
         ]);
 
         try {
