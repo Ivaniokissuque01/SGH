@@ -16,7 +16,7 @@
         }
 
         .header {
-            border-bottom: 2px solid #9A7B3C;
+            border-bottom: 2px solid #154D4A;
             padding-bottom: 8px;
             margin-bottom: 14px;
         }
@@ -24,14 +24,14 @@
         h1 {
             margin: 0 0 3px;
             font-size: 16px;
-            color: #111111;
+            color: #102A29;
         }
 
         .subtitle {
             margin: 0;
             font-size: 12px;
             font-weight: bold;
-            color: #9A7B3C;
+            color: #154D4A;
         }
 
         .meta {

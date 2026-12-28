@@ -25,7 +25,10 @@
                 <h2 class="mb-1" style="font-size:1.35rem;font-weight:700;letter-spacing:-0.02em;">Gestão de Reservas</h2>
                 <p class="mb-0" style="color:var(--lg-ink-secondary);">Registe, pesquise e acompanhe as reservas da unidade.</p>
             </div>
-            <a href="#new-reservation" class="btn btn-primary">+ Nova Reserva</a>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ route('admin.reservations.report', array_filter(['search' => $filters['search'] ?? null, 'status' => $filters['status'] ?? null])) }}" class="btn btn-secondary">Gerar relatório PDF</a>
+                <a href="#new-reservation" class="btn btn-primary">+ Nova Reserva</a>
+            </div>
         </div>
 
         <section id="new-reservation" class="card mb-4">

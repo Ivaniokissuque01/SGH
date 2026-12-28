@@ -22,18 +22,20 @@ test('all active users have the same access regardless of their legacy profile',
     $this->get(route('admin.dashboard'))->assertOk();
     $this->get(route('admin.rooms.index'))->assertOk();
     $this->get(route('admin.room-types.index'))->assertOk();
-    $this->get(route('admin.payment-methods.index'))->assertOk();
+    $this->get(route('admin.payments.index'))->assertOk();
     $this->get(route('admin.guests.index'))->assertOk();
     $this->get(route('admin.employees.index'))->assertOk();
     $this->get(route('admin.users.index'))->assertOk();
     $this->get(route('admin.settings.index'))->assertOk();
 });
 
-test('profile management is no longer available in the admin routes', function () {
+test('profile and payment method management are no longer available in the admin routes', function () {
     authenticateAsAdmin($this);
 
     $this->get('/admin/profiles')->assertNotFound();
     $this->get('/admin/profiles/report')->assertNotFound();
+    $this->get('/admin/payment-methods')->assertNotFound();
+    $this->get('/admin/payment-methods/report')->assertNotFound();
 });
 
 test('the initial access account can be created with hidden password prompts', function () {

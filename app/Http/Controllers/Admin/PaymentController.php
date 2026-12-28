@@ -2,17 +2,20 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Enums\ReservationStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StorePaymentRequest;
 use App\Models\Payment;
-use App\Models\PaymentMethod;
 use App\Models\Reservation;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -21,19 +24,19 @@ class PaymentController extends Controller
     public function index(Request $request): View
     {
         $filters = $request->validate([
-            'payment_method_id' => ['nullable', 'integer', 'exists:payment_methods,id'],
+            'payment_method' => ['nullable', 'string', Rule::in(PaymentMethod::values())],
         ]);
 
         return view('admin.payments.list.index', [
             'payments' => Payment::query()
-                ->with(['reservation.guest', 'invoice', 'paymentMethod'])
-                ->when($filters['payment_method_id'] ?? null, fn (Builder $query, int|string $paymentMethodId) => $query
-                    ->where('payment_method_id', $paymentMethodId))
+                ->with(['reservation.guest', 'invoice'])
+                ->when($filters['payment_method'] ?? null, fn (Builder $query, string $method) => $query
+                    ->where('payment_method', $method))
                 ->orderByDesc('paid_at')
                 ->orderByDesc('id')
                 ->paginate(10)
                 ->withQueryString(),
-            'paymentMethods' => PaymentMethod::query()->where('active', true)->orderBy('name')->get(),
+            'paymentMethods' => PaymentMethod::cases(),
             'reservations' => Reservation::query()
                 ->with('guest')
                 ->withSum([
@@ -73,19 +76,9 @@ class PaymentController extends Controller
                 ]);
             }
 
-            $paymentMethod = PaymentMethod::query()
-                ->whereKey($validated['payment_method_id'])
-                ->where('active', true)
-                ->lockForUpdate()
-                ->first();
+            $paymentMethod = PaymentMethod::from($validated['payment_method']);
 
-            if ($paymentMethod === null) {
-                throw ValidationException::withMessages([
-                    'payment_method_id' => 'Seleccione um método de pagamento activo.',
-                ]);
-            }
-
-            if ($paymentMethod->requires_reference && empty($validated['reference'])) {
+            if ($paymentMethod->requiresReference() && empty($validated['reference'])) {
                 throw ValidationException::withMessages([
                     'reference' => 'Este método de pagamento exige uma referência.',
                 ]);
@@ -93,7 +86,7 @@ class PaymentController extends Controller
 
             return Payment::query()->create([
                 'reservation_id' => $reservation->id,
-                'payment_method_id' => $paymentMethod->id,
+                'payment_method' => $paymentMethod,
                 'recorded_by' => $request->user()->id,
                 'amount' => $validated['amount'],
                 'reference' => $validated['reference'] ?? null,
@@ -105,5 +98,56 @@ class PaymentController extends Controller
         return redirect()
             ->route('admin.payments.index')
             ->with('success', "Pagamento {$payment->receipt_code} registado.");
+    }
+
+    public function report(Request $request): Response
+    {
+        $filters = $request->validate([
+            'payment_method' => ['nullable', 'string', Rule::in(PaymentMethod::values())],
+            'status' => ['nullable', 'string', Rule::in(PaymentStatus::values())],
+            'start_date' => ['nullable', 'date_format:Y-m-d'],
+            'end_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:start_date'],
+        ], [
+            'end_date.after_or_equal' => 'A data final deve ser igual ou posterior à data inicial.',
+        ]);
+
+        $payments = Payment::query()
+            ->with(['reservation.guest', 'invoice', 'recorder'])
+            ->when($filters['payment_method'] ?? null, fn (Builder $query, string $method) => $query
+                ->where('payment_method', $method))
+            ->when($filters['status'] ?? null, fn (Builder $query, string $status) => $query
+                ->where('status', $status))
+            ->when($filters['start_date'] ?? null, fn (Builder $query, string $startDate) => $query
+                ->whereDate('paid_at', '>=', $startDate))
+            ->when($filters['end_date'] ?? null, fn (Builder $query, string $endDate) => $query
+                ->whereDate('paid_at', '<=', $endDate))
+            ->orderByDesc('paid_at')
+            ->orderByDesc('id')
+            ->get();
+
+        $totalPaid = (float) $payments
+            ->filter(fn (Payment $payment): bool => $payment->status === PaymentStatus::Paid)
+            ->sum('amount');
+
+        $totalsByMethod = collect(PaymentMethod::cases())
+            ->map(function (PaymentMethod $method) use ($payments): array {
+                $matched = $payments->filter(fn (Payment $p): bool => $p->payment_method === $method && $p->status === PaymentStatus::Paid);
+
+                return [
+                    'label' => $method->label(),
+                    'count' => $matched->count(),
+                    'total' => (float) $matched->sum('amount'),
+                ];
+            });
+
+        return Pdf::loadView('admin.payments.report.index', [
+            'payments' => $payments,
+            'totalPaid' => $totalPaid,
+            'totalsByMethod' => $totalsByMethod,
+            'filters' => $filters,
+            'generatedAt' => now(),
+        ])
+            ->setPaper('a4', 'landscape')
+            ->download('relatorio-pagamentos.pdf');
     }
 }

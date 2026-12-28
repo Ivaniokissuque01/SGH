@@ -6,6 +6,7 @@ use App\Enums\HousekeepingTaskType;
 use App\Enums\InvoiceStatus;
 use App\Enums\MaintenancePriority;
 use App\Enums\MaintenanceStatus;
+use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Enums\ReservationSource;
 use App\Enums\ReservationStatus;
@@ -18,7 +19,6 @@ use App\Models\HousekeepingTask;
 use App\Models\Invoice;
 use App\Models\MaintenanceOrder;
 use App\Models\Payment;
-use App\Models\PaymentMethod;
 use App\Models\Reservation;
 use App\Models\ReservationGuest;
 use App\Models\ReservationRoom;
@@ -42,7 +42,6 @@ test('full SGH modeling supports group reservations, stays per room, finance, op
     $roomA = Room::factory()->create();
     $roomB = Room::factory()->create();
     $service = Service::query()->firstOrFail();
-    $paymentMethod = PaymentMethod::query()->firstOrFail();
 
     $reservation = Reservation::query()->create([
         'guest_id' => $guest->id,
@@ -112,7 +111,7 @@ test('full SGH modeling supports group reservations, stays per room, finance, op
 
     $payment = Payment::query()->create([
         'reservation_id' => $reservation->id,
-        'payment_method_id' => $paymentMethod->id,
+        'payment_method' => PaymentMethod::MulticaixaExpress,
         'cash_register_id' => $cashRegister->id,
         'recorded_by' => $user->id,
         'amount' => 100000,

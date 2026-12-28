@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\ReservationStatus;
 use App\Enums\RoomStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreRoomRequest;
 use App\Http\Requests\Admin\UpdateRoomRequest;
 use App\Models\Room;
 use App\Models\RoomType;
+use App\Models\Service;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -80,10 +82,44 @@ class RoomController extends Controller
 
     public function show(Room $room): View
     {
-        $room->load('roomType');
+        $room->load(['roomType.features']);
+
+        $activeReservations = $room->reservationRooms()
+            ->with(['reservation.guest'])
+            ->whereIn('status', ReservationStatus::activeValues())
+            ->whereDate('check_out_date', '>=', today())
+            ->orderBy('check_in_date')
+            ->get();
+
+        $calendarBookings = $room->reservationRooms()
+            ->with(['reservation.guest'])
+            ->whereIn('status', ReservationStatus::activeValues())
+            ->whereDate('check_out_date', '>=', today()->subMonths(2)->startOfMonth())
+            ->whereDate('check_in_date', '<=', today()->addMonths(6)->endOfMonth())
+            ->orderBy('check_in_date')
+            ->get()
+            ->map(fn ($reservationRoom): array => [
+                'check_in' => $reservationRoom->check_in_date?->toDateString(),
+                'check_out' => $reservationRoom->check_out_date?->toDateString(),
+                'guest' => $reservationRoom->reservation?->guest?->name ?? 'Hóspede',
+                'code' => $reservationRoom->reservation?->code ?? $reservationRoom->reservation?->reservation_code ?? '',
+                'status' => $reservationRoom->status?->label() ?? '',
+            ])
+            ->filter(fn (array $item): bool => $item['check_in'] !== null && $item['check_out'] !== null)
+            ->values();
+
+        $featuredService = Service::query()
+            ->where('active', true)
+            ->orderByRaw("CASE WHEN LOWER(name) LIKE '%pequeno%' THEN 0 ELSE 1 END")
+            ->orderBy('id')
+            ->first();
 
         return view('admin.room.details.index', [
             'room' => $room,
+            'statuses' => RoomStatus::cases(),
+            'upcomingBookings' => $activeReservations->take(4),
+            'calendarBookings' => $calendarBookings,
+            'featuredService' => $featuredService,
         ]);
     }
 

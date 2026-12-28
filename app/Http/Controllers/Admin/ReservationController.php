@@ -8,9 +8,11 @@ use App\Enums\RoomStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Reservation;
 use App\Models\Room;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -107,5 +109,45 @@ class ReservationController extends Controller
 
         return redirect()->route('admin.reservations.index')
             ->with('success', "Reserva {$reservation->code} criada com sucesso.");
+    }
+
+    public function report(Request $request): Response
+    {
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', 'string', Rule::in(ReservationStatus::values())],
+            'start_date' => ['nullable', 'date_format:Y-m-d'],
+            'end_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:start_date'],
+        ], [
+            'end_date.after_or_equal' => 'A data final deve ser igual ou posterior à data inicial.',
+        ]);
+
+        $search = trim($filters['search'] ?? '');
+
+        $reservations = Reservation::query()
+            ->with(['guest', 'reservationRooms.room.roomType'])
+            ->when($search !== '', function (Builder $query) use ($search): void {
+                $query->where(function (Builder $query) use ($search): void {
+                    $query->where('code', 'like', "%{$search}%")
+                        ->orWhere('reservation_code', 'like', "%{$search}%")
+                        ->orWhereHas('guest', fn (Builder $q) => $q->where('name', 'like', "%{$search}%"))
+                        ->orWhereHas('reservationRooms.room', fn (Builder $q) => $q->where('room_number', 'like', "%{$search}%"));
+                });
+            })
+            ->when($filters['status'] ?? null, fn (Builder $query, string $status) => $query->where('status', $status))
+            ->when($filters['start_date'] ?? null, fn (Builder $query, string $startDate) => $query->whereDate('check_in_date', '>=', $startDate))
+            ->when($filters['end_date'] ?? null, fn (Builder $query, string $endDate) => $query->whereDate('check_in_date', '<=', $endDate))
+            ->orderByDesc('check_in_date')
+            ->orderByDesc('id')
+            ->get();
+
+        return Pdf::loadView('admin.reservations.report.index', [
+            'reservations' => $reservations,
+            'totalAmount' => (float) $reservations->sum('total_amount'),
+            'filters' => $filters,
+            'generatedAt' => now(),
+        ])
+            ->setPaper('a4', 'landscape')
+            ->download('relatorio-reservas.pdf');
     }
 }

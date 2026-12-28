@@ -2,12 +2,13 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Enums\ReservationStatus;
-use App\Models\PaymentMethod;
 use App\Models\Reservation;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class StorePaymentRequest extends FormRequest
@@ -24,7 +25,7 @@ class StorePaymentRequest extends FormRequest
     {
         return [
             'reservation_id' => ['required', 'integer', 'exists:reservations,id'],
-            'payment_method_id' => ['required', 'integer', 'exists:payment_methods,id'],
+            'payment_method' => ['required', 'string', Rule::in(PaymentMethod::values())],
             'amount' => ['required', 'numeric', 'gt:0'],
             'reference' => ['nullable', 'string', 'max:100'],
         ];
@@ -37,7 +38,7 @@ class StorePaymentRequest extends FormRequest
     {
         return [
             function (Validator $validator): void {
-                if ($validator->errors()->hasAny(['reservation_id', 'payment_method_id', 'amount'])) {
+                if ($validator->errors()->hasAny(['reservation_id', 'payment_method', 'amount'])) {
                     return;
                 }
 
@@ -53,14 +54,9 @@ class StorePaymentRequest extends FormRequest
                     $validator->errors()->add('amount', 'O montante não pode exceder o saldo pendente da reserva.');
                 }
 
-                $paymentMethod = PaymentMethod::query()
-                    ->whereKey($this->integer('payment_method_id'))
-                    ->where('active', true)
-                    ->first();
+                $paymentMethod = PaymentMethod::tryFrom((string) $this->input('payment_method'));
 
-                if ($paymentMethod === null) {
-                    $validator->errors()->add('payment_method_id', 'Seleccione um método de pagamento activo.');
-                } elseif ($paymentMethod->requires_reference && ! $this->filled('reference')) {
+                if ($paymentMethod !== null && $paymentMethod->requiresReference() && ! $this->filled('reference')) {
                     $validator->errors()->add('reference', 'Este método de pagamento exige uma referência.');
                 }
             },
@@ -75,8 +71,8 @@ class StorePaymentRequest extends FormRequest
         return [
             'reservation_id.required' => 'Seleccione a reserva a liquidar.',
             'reservation_id.exists' => 'A reserva seleccionada não existe.',
-            'payment_method_id.required' => 'Seleccione o método de pagamento.',
-            'payment_method_id.exists' => 'O método de pagamento seleccionado não existe.',
+            'payment_method.required' => 'Seleccione o método de pagamento.',
+            'payment_method.in' => 'O método de pagamento seleccionado é inválido.',
             'amount.required' => 'Introduza o montante recebido.',
             'amount.numeric' => 'O montante deve ser numérico.',
             'amount.gt' => 'O montante deve ser superior a zero.',

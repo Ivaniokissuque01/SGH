@@ -16,7 +16,6 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             FeatureSeeder::class,
-            PaymentMethodSeeder::class,
             SettingSeeder::class,
             ServiceSeeder::class,
         ]);

@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="{{ asset('assest/css/style.css') }}" rel="stylesheet">
-    <link href="{{ asset('assest/css/liquid-glass.css') }}" rel="stylesheet">
+    <link href="{{ asset('assest/css/liquid-glass.css') }}?v={{ filemtime(public_path('assest/css/liquid-glass.css')) }}" rel="stylesheet">
 </head>
 <body class="lg-body @yield('body_class')">
     <div class="lg-shell">
@@ -96,8 +96,7 @@
                 { title: 'Funcionários', subtitle: 'Equipa de ' + @json($hotelSettings['name']), category: 'Equipa', url: @json(route('admin.employees.index')) },
             @endif
             @if (auth()->user()->hasPermission('payments.manage'))
-                { title: 'Pagamentos & Facturas', subtitle: 'Multicaixa Express, TPA, Transferência e Dinheiro', category: 'Financeiro', url: @json(route('admin.payments.index')) },
-                { title: 'Métodos de Pagamento', subtitle: 'Configuração de meios de pagamento aceites', category: 'Financeiro', url: @json(route('admin.payment-methods.index')) },
+                { title: 'Pagamentos & Facturas', subtitle: 'Multicaixa Express, TPA, Transferência e Numerário', category: 'Financeiro', url: @json(route('admin.payments.index')) },
             @endif
             @if (auth()->user()->hasPermission('reports.view'))
                 { title: 'Relatórios', subtitle: 'Centro de relatórios operacionais e financeiros', category: 'Financeiro', url: @json(route('admin.reports.index')) },

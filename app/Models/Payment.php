@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable([
     'reservation_id',
     'invoice_id',
-    'payment_method_id',
+    'payment_method',
     'cash_register_id',
     'recorded_by',
     'amount',
@@ -41,6 +42,7 @@ class Payment extends Model
     {
         return [
             'amount' => 'decimal:2',
+            'payment_method' => PaymentMethod::class,
             'status' => PaymentStatus::class,
             'paid_at' => 'datetime',
         ];
@@ -57,11 +59,6 @@ class Payment extends Model
     public function invoice(): BelongsTo
     {
         return $this->belongsTo(Invoice::class);
-    }
-
-    public function paymentMethod(): BelongsTo
-    {
-        return $this->belongsTo(PaymentMethod::class);
     }
 
     public function cashRegister(): BelongsTo

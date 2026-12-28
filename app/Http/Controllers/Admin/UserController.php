@@ -8,9 +8,11 @@ use App\Http\Requests\Admin\StoreUserRequest;
 use App\Http\Requests\Admin\UpdateUserRequest;
 use App\Models\Employee;
 use App\Models\User;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -169,5 +171,34 @@ class UserController extends Controller
         return back()
             ->with('success', "Senha temporária criada para {$user->email}.")
             ->with('temporary_password', $temporaryPassword);
+    }
+
+    public function report(Request $request): Response
+    {
+        $search = trim((string) $request->input('search', ''));
+
+        $users = User::query()
+            ->with('employee:id,employee_code,name,role_title')
+            ->when($search !== '', function (Builder $query) use ($search): void {
+                $query->where(function (Builder $query) use ($search): void {
+                    $query->where('email', 'like', "%{$search}%")
+                        ->orWhere('name', 'like', "%{$search}%")
+                        ->orWhereHas('employee', fn (Builder $employeeQuery) => $employeeQuery
+                            ->where('name', 'like', "%{$search}%")
+                            ->orWhere('employee_code', 'like', "%{$search}%"));
+                });
+            })
+            ->orderBy('email')
+            ->get();
+
+        return Pdf::loadView('admin.users.report.index', [
+            'users' => $users,
+            'activeCount' => $users->where('is_active', true)->count(),
+            'inactiveCount' => $users->where('is_active', false)->count(),
+            'search' => $search,
+            'generatedAt' => now(),
+        ])
+            ->setPaper('a4', 'landscape')
+            ->download('relatorio-contas-acesso.pdf');
     }
 }

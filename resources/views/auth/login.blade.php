@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Iniciar sessão — {{ $hotelSettings['name'] }}</title>
     <link href="{{ asset('assest/css/style.css') }}" rel="stylesheet">
-    <link href="{{ asset('assest/css/liquid-glass.css') }}" rel="stylesheet">
+    <link href="{{ asset('assest/css/liquid-glass.css') }}?v={{ filemtime(public_path('assest/css/liquid-glass.css')) }}" rel="stylesheet">
 </head>
 <body class="lg-body">
     <main class="container py-5" style="max-width: 520px;">

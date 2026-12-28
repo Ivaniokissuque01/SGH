@@ -108,7 +108,7 @@
                     <a href="${item.url}" class="lg-cmd-item ${idx === 0 ? 'is-selected' : ''}" data-cmd-idx="${idx}">
                         <div>
                             <div style="font-weight:600;">${item.title}</div>
-                            <div style="font-size:0.75rem;color:#6B7280;">${item.subtitle}</div>
+                            <div style="font-size:0.75rem;color:var(--lg-ink-muted);">${item.subtitle}</div>
                         </div>
                         <span class="lg-pill lg-pill-slate">${item.category}</span>
                     </a>

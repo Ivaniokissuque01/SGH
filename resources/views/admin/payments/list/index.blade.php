@@ -13,9 +13,9 @@
             <h3 class="card-title mb-0">Registar Pagamento</h3>
         </div>
         <div class="card-body">
-            @if ($reservations->isEmpty() || $paymentMethods->isEmpty())
+            @if ($reservations->isEmpty())
                 <p class="mb-0 text-muted">
-                    Para registar um pagamento, é necessário ter uma reserva activa e pelo menos um método de pagamento activo.
+                    Para registar um pagamento, é necessário ter pelo menos uma reserva activa.
                 </p>
             @else
                 <form action="{{ route('admin.payments.store') }}" method="POST">
@@ -23,7 +23,7 @@
                     <div class="row g-3">
                         <div class="col-lg-5">
                             <label for="reservation_id" class="form-label">Reserva</label>
-                            <select id="reservation_id" name="reservation_id" class="form-control @error('reservation_id') is-invalid @enderror" required>
+                            <select id="reservation_id" name="reservation_id" class="form-select @error('reservation_id') is-invalid @enderror" required>
                                 <option value="">Seleccione uma reserva</option>
                                 @foreach ($reservations as $reservation)
                                     <option value="{{ $reservation->id }}" @selected((string) old('reservation_id') === (string) $reservation->id)>
@@ -34,16 +34,16 @@
                             @error('reservation_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="col-lg-3">
-                            <label for="payment_method_id" class="form-label">Método de pagamento</label>
-                            <select id="payment_method_id" name="payment_method_id" class="form-control @error('payment_method_id') is-invalid @enderror" required>
+                            <label for="payment_method" class="form-label">Método de pagamento</label>
+                            <select id="payment_method" name="payment_method" class="form-select @error('payment_method') is-invalid @enderror" required>
                                 <option value="">Seleccione um método</option>
                                 @foreach ($paymentMethods as $paymentMethod)
-                                    <option value="{{ $paymentMethod->id }}" @selected((string) old('payment_method_id') === (string) $paymentMethod->id)>
-                                        {{ $paymentMethod->name }}{{ $paymentMethod->requires_reference ? ' · referência obrigatória' : '' }}
+                                    <option value="{{ $paymentMethod->value }}" @selected((string) old('payment_method') === $paymentMethod->value)>
+                                        {{ $paymentMethod->label() }}{{ $paymentMethod->requiresReference() ? ' · referência obrigatória' : '' }}
                                     </option>
                                 @endforeach
                             </select>
-                            @error('payment_method_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            @error('payment_method')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="col-lg-2">
                             <label for="amount" class="form-label">Montante (Kz)</label>
@@ -64,23 +64,28 @@
 
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
         <div>
-            <h2 class="mb-1" style="font-size:1.35rem;font-weight:700;letter-spacing:-0.02em;">Pagamentos & Facturas</h2>
+            <h2 class="mb-1" style="font-size:1.35rem;font-weight:700;letter-spacing:-0.02em;">Pagamentos &amp; Facturas</h2>
             <p class="mb-0" style="color:var(--lg-ink-secondary);">Movimentos financeiros registados na base de dados.</p>
         </div>
-        <a href="{{ route('admin.payment-methods.index') }}" class="btn btn-secondary">Gerir Métodos de Pagamento</a>
+        <a
+            href="{{ route('admin.payments.report', array_filter(['payment_method' => $filters['payment_method'] ?? null])) }}"
+            class="btn btn-secondary"
+        >
+            Gerar relatório PDF
+        </a>
     </div>
 
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
             <h3 class="card-title mb-0">Movimentos Financeiros</h3>
             <div class="lg-filter-bar">
-                <a href="{{ route('admin.payments.index') }}" class="lg-filter-pill {{ empty($filters['payment_method_id']) ? 'is-active' : '' }}">Todos</a>
+                <a href="{{ route('admin.payments.index') }}" class="lg-filter-pill {{ empty($filters['payment_method']) ? 'is-active' : '' }}">Todos</a>
                 @foreach ($paymentMethods as $paymentMethod)
                     <a
-                        href="{{ route('admin.payments.index', ['payment_method_id' => $paymentMethod->id]) }}"
-                        class="lg-filter-pill {{ (string) ($filters['payment_method_id'] ?? '') === (string) $paymentMethod->id ? 'is-active' : '' }}"
+                        href="{{ route('admin.payments.index', ['payment_method' => $paymentMethod->value]) }}"
+                        class="lg-filter-pill {{ ($filters['payment_method'] ?? '') === $paymentMethod->value ? 'is-active' : '' }}"
                     >
-                        {{ $paymentMethod->name }}
+                        {{ $paymentMethod->label() }}
                     </a>
                 @endforeach
             </div>
@@ -111,7 +116,7 @@
                             <td class="lg-mono fw-semibold">{{ $payment->invoice?->invoice_number ?? '—' }}</td>
                             <td class="lg-mono">{{ $payment->reference ?: $payment->receipt_code }}</td>
                             <td class="fw-semibold">{{ $payment->reservation?->guest?->company_name ?: ($payment->reservation?->guest?->name ?? '—') }}</td>
-                            <td>{{ $payment->paymentMethod?->name ?? '—' }}</td>
+                            <td>{{ $payment->payment_method?->label() ?? '—' }}</td>
                             <td class="lg-mono">{{ $payment->paid_at?->format('d/m/Y H:i') ?? '—' }}</td>
                             <td><span class="lg-pill {{ $pillClass }}">{{ $payment->status->label() }}</span></td>
                             <td class="text-end lg-mono fw-semibold">{{ number_format((float) $payment->amount, 2, ',', '.') }} Kz</td>

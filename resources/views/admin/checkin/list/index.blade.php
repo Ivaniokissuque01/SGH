@@ -9,9 +9,12 @@
             <h2 class="mb-1" style="font-size:1.35rem;font-weight:700;letter-spacing:-0.02em;">Recepção — Entradas e Saídas</h2>
             <p class="mb-0" style="color:var(--lg-ink-secondary);">Reservas com chegada ou partida prevista para hoje.</p>
         </div>
-        @if (auth()->user()->hasPermission('reservations.manage'))
-            <a href="{{ route('admin.reservations.index') }}#new-reservation" class="btn btn-primary">+ Nova Reserva</a>
-        @endif
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('admin.checkin.report') }}" class="btn btn-secondary">Gerar relatório PDF</a>
+            @if (auth()->user()->hasPermission('reservations.manage'))
+                <a href="{{ route('admin.reservations.index') }}#new-reservation" class="btn btn-primary">+ Nova Reserva</a>
+            @endif
+        </div>
     </div>
 
     <div class="row g-4">

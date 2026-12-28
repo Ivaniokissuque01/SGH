@@ -29,7 +29,8 @@
                 </div>
             </form>
         </div>
-        <div class="col-md-5 text-md-end mt-3 mt-md-0">
+        <div class="col-md-5 text-md-end mt-3 mt-md-0 d-flex justify-content-md-end flex-wrap gap-2">
+            <a href="{{ route('admin.users.report', array_filter(['search' => $search])) }}" class="btn btn-secondary">Gerar relatório PDF</a>
             <a href="{{ route('admin.users.create') }}" class="btn btn-primary">Criar conta de acesso</a>
         </div>
     </div>

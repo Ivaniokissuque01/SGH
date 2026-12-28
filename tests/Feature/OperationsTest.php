@@ -1,11 +1,11 @@
 <?php
 
+use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Enums\ReservationStatus;
 use App\Enums\RoomStatus;
 use App\Models\Guest;
 use App\Models\Payment;
-use App\Models\PaymentMethod;
 use App\Models\Reservation;
 use App\Models\Room;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -59,7 +59,8 @@ test('all Hotel Miradouro operational views render with Portuguese Angola copy a
 
     $this->get(route('admin.reports.index'))
         ->assertOk()
-        ->assertSee('Centro de Relatórios');
+        ->assertSee('Centro de Relatórios — Balanço Geral')
+        ->assertSee('Balanço Geral por Módulo');
 
     $this->get(route('admin.settings.index'))
         ->assertOk()
@@ -93,10 +94,9 @@ test('the dashboard uses current room, reservation and payment records', functio
         'subtotal_amount' => 120000,
         'status' => ReservationStatus::Confirmed,
     ]);
-    $paymentMethod = PaymentMethod::factory()->create(['name' => 'Transferência de Teste']);
     Payment::query()->create([
         'reservation_id' => $reservation->id,
-        'payment_method_id' => $paymentMethod->id,
+        'payment_method' => PaymentMethod::BankTransfer,
         'amount' => 50000,
         'status' => PaymentStatus::Paid,
         'paid_at' => now(),
@@ -134,10 +134,9 @@ test('check-in and payment pages show records from the database', function () {
         'subtotal_amount' => 90000,
         'status' => ReservationStatus::Confirmed,
     ]);
-    $paymentMethod = PaymentMethod::factory()->create(['name' => 'TPA Teste']);
     Payment::query()->create([
         'reservation_id' => $reservation->id,
-        'payment_method_id' => $paymentMethod->id,
+        'payment_method' => PaymentMethod::Tpa,
         'amount' => 25000,
         'status' => PaymentStatus::Paid,
         'reference' => 'TX-914',
@@ -154,7 +153,7 @@ test('check-in and payment pages show records from the database', function () {
     $this->get(route('admin.payments.index'))
         ->assertOk()
         ->assertSee('Marta da Silva')
-        ->assertSee('TPA Teste')
+        ->assertSee('Multicaixa (TPA)')
         ->assertSee('TX-914')
         ->assertSee('25.000,00 Kz')
         ->assertDontSee('Esperança Tchindombe');
@@ -204,11 +203,10 @@ test('hotel settings are validated, persisted and shown throughout the interface
 test('a payment can be recorded against an active reservation', function () {
     $admin = authenticateAsAdmin($this);
     $reservation = Reservation::factory()->create(['total_amount' => 100000]);
-    $paymentMethod = PaymentMethod::factory()->create(['name' => 'TPA Dinâmico']);
 
     $this->post(route('admin.payments.store'), [
         'reservation_id' => $reservation->id,
-        'payment_method_id' => $paymentMethod->id,
+        'payment_method' => PaymentMethod::Tpa->value,
         'amount' => 42500,
         'reference' => 'TPA-REF-001',
     ])
@@ -217,7 +215,7 @@ test('a payment can be recorded against an active reservation', function () {
 
     $this->assertDatabaseHas('payments', [
         'reservation_id' => $reservation->id,
-        'payment_method_id' => $paymentMethod->id,
+        'payment_method' => PaymentMethod::Tpa->value,
         'recorded_by' => $admin->id,
         'amount' => '42500.00',
         'reference' => 'TPA-REF-001',
@@ -227,19 +225,18 @@ test('a payment can be recorded against an active reservation', function () {
     $this->get(route('admin.payments.index'))
         ->assertOk()
         ->assertSee($reservation->guest->name)
-        ->assertSee('TPA Dinâmico')
+        ->assertSee('Multicaixa (TPA)')
         ->assertSee('TPA-REF-001');
 });
 
 test('a payment method that requires a reference rejects an empty reference', function () {
     authenticateAsAdmin($this);
     $reservation = Reservation::factory()->create(['total_amount' => 5000]);
-    $paymentMethod = PaymentMethod::factory()->create(['requires_reference' => true]);
 
     $this->from(route('admin.payments.index'))
         ->post(route('admin.payments.store'), [
             'reservation_id' => $reservation->id,
-            'payment_method_id' => $paymentMethod->id,
+            'payment_method' => PaymentMethod::BankTransfer->value,
             'amount' => 1000,
         ])
         ->assertRedirect(route('admin.payments.index'))
@@ -253,12 +250,11 @@ test('a payment method that requires a reference rejects an empty reference', fu
 test('payments cannot exceed the remaining reservation balance', function () {
     authenticateAsAdmin($this);
     $reservation = Reservation::factory()->create(['total_amount' => 1000]);
-    $paymentMethod = PaymentMethod::factory()->create();
 
     $this->from(route('admin.payments.index'))
         ->post(route('admin.payments.store'), [
             'reservation_id' => $reservation->id,
-            'payment_method_id' => $paymentMethod->id,
+            'payment_method' => PaymentMethod::Cash->value,
             'amount' => 1000.01,
         ])
         ->assertRedirect(route('admin.payments.index'))
@@ -272,18 +268,35 @@ test('payments cannot exceed the remaining reservation balance', function () {
 test('payments cannot be recorded for cancelled reservations', function () {
     authenticateAsAdmin($this);
     $reservation = Reservation::factory()->create(['status' => ReservationStatus::Cancelled]);
-    $paymentMethod = PaymentMethod::factory()->create();
 
     $this->from(route('admin.payments.index'))
         ->post(route('admin.payments.store'), [
             'reservation_id' => $reservation->id,
-            'payment_method_id' => $paymentMethod->id,
+            'payment_method' => PaymentMethod::Cash->value,
             'amount' => 1000,
         ])
         ->assertRedirect(route('admin.payments.index'))
         ->assertSessionHasErrors('reservation_id');
 
     $this->assertDatabaseCount('payments', 0);
+});
+
+test('each operational module and the general balance download valid PDF reports', function () {
+    authenticateAsAdmin($this);
+
+    foreach ([
+        route('admin.reservations.report'),
+        route('admin.checkin.report'),
+        route('admin.payments.report'),
+        route('admin.users.report'),
+        route('admin.reports.general'),
+    ] as $reportUrl) {
+        $response = $this->get($reportUrl)
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+
+        expect(substr($response->getContent(), 0, 5))->toBe('%PDF-');
+    }
 });
 
 test('a reservation is saved and appears in the reservations list', function () {

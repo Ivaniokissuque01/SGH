@@ -50,7 +50,7 @@ class AdminLayoutComposer
 
         if ($user?->hasPermission('payments.manage')) {
             $recentPayments = Payment::query()
-                ->with(['reservation.guest', 'paymentMethod'])
+                ->with(['reservation.guest'])
                 ->where('status', PaymentStatus::Paid->value)
                 ->whereDate('paid_at', today())
                 ->latest('paid_at')
@@ -60,7 +60,7 @@ class AdminLayoutComposer
             foreach ($recentPayments as $payment) {
                 $headerNotifications->push([
                     'title' => 'Pagamento registado · '.($payment->reservation?->guest?->name ?? 'Hóspede'),
-                    'description' => number_format((float) $payment->amount, 2, ',', '.').' Kz · '.($payment->paymentMethod?->name ?? 'Método'),
+                    'description' => number_format((float) $payment->amount, 2, ',', '.').' Kz · '.($payment->payment_method?->label() ?? 'Método'),
                     'url' => route('admin.payments.index'),
                 ]);
             }

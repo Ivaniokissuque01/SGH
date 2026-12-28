@@ -308,7 +308,7 @@
                                 alt="Quarto {{ $room->room_number }}"
                             >
                             <div class="content">
-                                <span class="lg-pill {{ $room->status === \App\Enums\RoomStatus::Available ? 'lg-pill-emerald' : 'lg-pill-gold' }}" style="background:rgba(255,255,255,0.88)!important;">
+                                <span class="lg-pill {{ $room->status === \App\Enums\RoomStatus::Available ? 'lg-pill-emerald' : 'lg-pill-gold' }}" style="background:rgba(255,255,255,0.92)!important;backdrop-filter:blur(8px);">
                                     {{ $room->status->label() }}
                                 </span>
                                 <h3 class="pt-2 pb-1 m-0">
@@ -340,9 +340,10 @@
         }
 
         const ctx = canvas.getContext('2d');
-        const goldGradient = ctx.createLinearGradient(0, 0, 0, 260);
-        goldGradient.addColorStop(0, 'rgba(154, 123, 60, 0.28)');
-        goldGradient.addColorStop(1, 'rgba(154, 123, 60, 0.01)');
+        const tealGradient = ctx.createLinearGradient(0, 0, 0, 260);
+        tealGradient.addColorStop(0, 'rgba(21, 77, 74, 0.24)');
+        tealGradient.addColorStop(0.7, 'rgba(22, 163, 100, 0.06)');
+        tealGradient.addColorStop(1, 'rgba(21, 77, 74, 0.00)');
 
         new Chart(ctx, {
             type: 'line',
@@ -352,14 +353,15 @@
                     {
                         label: 'Receita (Milhões Kz)',
                         data: @json($revenueChart['values']),
-                        borderColor: '#9A7B3C',
-                        backgroundColor: goldGradient,
-                        borderWidth: 2.5,
-                        pointBackgroundColor: '#111111',
+                        borderColor: '#154D4A',
+                        backgroundColor: tealGradient,
+                        borderWidth: 2.8,
+                        pointBackgroundColor: '#154D4A',
                         pointBorderColor: '#FFFFFF',
-                        pointBorderWidth: 2,
-                        pointRadius: 4,
-                        lineTension: 0.35,
+                        pointBorderWidth: 2.5,
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                        lineTension: 0.38,
                         fill: true
                     }
                 ]
@@ -369,7 +371,11 @@
                 maintainAspectRatio: false,
                 legend: { display: false },
                 tooltips: {
-                    backgroundColor: 'rgba(17, 17, 17, 0.90)',
+                    backgroundColor: '#154D4A',
+                    borderColor: 'rgba(255, 255, 255, 0.16)',
+                    borderWidth: 1,
+                    titleFontColor: '#FFFFFF',
+                    bodyFontColor: '#D6F5E6',
                     titleFontFamily: 'Inter',
                     bodyFontFamily: 'IBM Plex Mono',
                     callbacks: {
@@ -379,12 +385,12 @@
                 scales: {
                     xAxes: [{
                         gridLines: { display: false },
-                        ticks: { fontColor: '#6B7280', fontFamily: 'Inter' }
+                        ticks: { fontColor: '#708785', fontFamily: 'Inter' }
                     }],
                     yAxes: [{
-                        gridLines: { color: 'rgba(17, 17, 17, 0.06)', drawBorder: false },
+                        gridLines: { color: 'rgba(21, 77, 74, 0.08)', drawBorder: false },
                         ticks: {
-                            fontColor: '#6B7280',
+                            fontColor: '#708785',
                             fontFamily: 'IBM Plex Mono',
                             callback: (val) => val + ' M Kz'
                         }
