@@ -438,6 +438,7 @@ body.lg-sidebar-collapsed .lg-main-wrapper {
     flex: 1;
     display: flex;
     flex-direction: column;
+    min-height: 100vh;
     min-width: 0;
     margin-left: var(--lg-sidebar-width);
     transition: margin-left 240ms var(--lg-ease);
@@ -703,7 +704,7 @@ body.lg-sidebar-collapsed .lg-main-wrapper {
 
 /* Main Content Area & Page Transitions */
 .lg-main {
-    flex: 1;
+    flex: 1 0 auto;
     width: 100%;
     max-width: 1520px;
     margin: 0 auto;
@@ -751,6 +752,7 @@ body.lg-sidebar-collapsed .lg-main-wrapper {
 .glass-card,
 .lg-body .card,
 .lg-main .card {
+    height: auto;
     background: var(--lg-glass) !important;
     backdrop-filter: blur(18px) saturate(135%);
     -webkit-backdrop-filter: blur(18px) saturate(135%);

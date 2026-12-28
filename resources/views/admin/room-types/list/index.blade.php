@@ -2,8 +2,15 @@
 
 @section('title', 'Tipos de quartos')
 @section('page_title', 'Gestão de tipos de quartos')
+@section('body_class', 'room-types-page')
 
 @section('content')
+    <style>
+        body.room-types-page.room-type-actions-open .lg-main {
+            transform: none !important;
+        }
+    </style>
+
     <div class="container-fluid">
         @if (session('success'))
             <div class="alert alert-success">{{ session('success') }}</div>
@@ -109,7 +116,7 @@
         @else
             <div class="card">
                 <div class="card-body table-responsive">
-                    <table class="table table-hover">
+                    <table class="table table-hover align-middle mb-0">
                         <thead>
                             <tr>
                                 <th>ID</th>
@@ -120,7 +127,7 @@
                                 <th>Preço por noite</th>
                                 <th>Estado</th>
                                 <th>Data de registo</th>
-                                <th>Acções</th>
+                                <th class="text-end">Acções</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -145,26 +152,48 @@
                                         </span>
                                     </td>
                                     <td>{{ $roomType->created_at->format('d/m/Y') }}</td>
-                                    <td>
-                                        <div class="d-flex flex-wrap gap-1">
-                                            <a href="{{ route('admin.room-types.show', $roomType) }}" class="btn btn-sm btn-info">Detalhes</a>
-                                            <a href="{{ route('admin.room-types.edit', $roomType) }}" class="btn btn-sm btn-primary">Editar</a>
-                                            <form action="{{ route('admin.room-types.toggle-status', $roomType) }}" method="POST">
-                                                @csrf
-                                                @method('PATCH')
-                                                <button type="submit" class="btn btn-sm btn-warning">
-                                                    {{ $roomType->status ? 'Desactivar' : 'Activar' }}
-                                                </button>
-                                            </form>
-                                            <form
-                                                action="{{ route('admin.room-types.destroy', $roomType) }}"
-                                                method="POST"
-                                                onsubmit="return confirm('Tem a certeza de que deseja eliminar este tipo de quarto?');"
+                                    <td class="text-end text-nowrap">
+                                        <div class="dropdown">
+                                            <button
+                                                id="room-type-actions-{{ $roomType->id }}"
+                                                class="btn btn-primary light sharp"
+                                                type="button"
+                                                data-bs-toggle="dropdown"
+                                                data-room-type-actions
+                                                aria-haspopup="true"
+                                                aria-expanded="false"
+                                                aria-label="Acções para {{ $roomType->name }}"
                                             >
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
-                                            </form>
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <circle cx="12" cy="5" r="2" fill="currentColor"/>
+                                                    <circle cx="12" cy="12" r="2" fill="currentColor"/>
+                                                    <circle cx="12" cy="19" r="2" fill="currentColor"/>
+                                                </svg>
+                                            </button>
+                                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="room-type-actions-{{ $roomType->id }}">
+                                                <li><a class="dropdown-item" href="{{ route('admin.room-types.show', $roomType) }}">Ver detalhes</a></li>
+                                                <li><a class="dropdown-item" href="{{ route('admin.room-types.edit', $roomType) }}">Editar tipo de quarto</a></li>
+                                                <li>
+                                                    <form action="{{ route('admin.room-types.toggle-status', $roomType) }}" method="POST" onsubmit="return confirm('Deseja alterar o estado deste tipo de quarto?');">
+                                                        @csrf
+                                                        @method('PATCH')
+                                                        <button type="submit" class="dropdown-item {{ $roomType->status ? 'text-danger' : 'text-success' }}">
+                                                            {{ $roomType->status ? 'Desactivar tipo de quarto' : 'Activar tipo de quarto' }}
+                                                        </button>
+                                                    </form>
+                                                </li>
+                                                <li>
+                                                    <form
+                                                        action="{{ route('admin.room-types.destroy', $roomType) }}"
+                                                        method="POST"
+                                                        onsubmit="return confirm('Tem a certeza de que deseja eliminar este tipo de quarto?');"
+                                                    >
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="dropdown-item text-danger">Eliminar</button>
+                                                    </form>
+                                                </li>
+                                            </ul>
                                         </div>
                                     </td>
                                 </tr>
@@ -185,3 +214,36 @@
         @endif
     </div>
 @endsection
+
+@push('scripts')
+    <script>
+        document.querySelectorAll('[data-room-type-actions]').forEach((button) => {
+            new bootstrap.Dropdown(button, {
+                popperConfig: (defaultConfig) => ({
+                    ...defaultConfig,
+                    strategy: 'fixed',
+                    modifiers: defaultConfig.modifiers.map((modifier) => {
+                        if (modifier.name !== 'flip' && modifier.name !== 'preventOverflow') {
+                            return modifier;
+                        }
+
+                        return {
+                            ...modifier,
+                            options: {
+                                ...modifier.options,
+                                boundary: 'viewport',
+                            },
+                        };
+                    }),
+                }),
+            });
+
+            button.addEventListener('show.bs.dropdown', () => {
+                document.body.classList.add('room-type-actions-open');
+            });
+            button.addEventListener('hidden.bs.dropdown', () => {
+                document.body.classList.remove('room-type-actions-open');
+            });
+        });
+    </script>
+@endpush
