@@ -2,15 +2,22 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
+/**
+ * Conta de acesso ao sistema.
+ * Normalização:
+ * - O perfil é mantido apenas para compatibilidade com dados antigos e não determina o acesso.
+ * - Quando ligado a um employee (employee_id), o nome oficial é lido de employees.name.
+ */
+#[Fillable(['profile_id', 'employee_id', 'name', 'email', 'password', 'is_active', 'last_login_at', 'password_change_required'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -26,13 +33,79 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'is_admin' => 'boolean',
+            'is_active' => 'boolean',
+            'last_login_at' => 'datetime',
+            'password_change_required' => 'boolean',
             'password' => 'hashed',
         ];
     }
 
-    public function isAdmin(): bool
+    /**
+     * Nome apresentado na interface: prefere o nome do funcionário vinculado.
+     */
+    public function getDisplayNameAttribute(): string
     {
-        return (bool) $this->is_admin;
+        return (string) ($this->employee?->name ?? $this->name ?? $this->email);
+    }
+
+    /** Temporariamente, todas as contas activas têm o mesmo acesso ao painel. */
+    public function hasPermission(string $permission): bool
+    {
+        return $this->is_active;
+    }
+
+    public function profile(): BelongsTo
+    {
+        return $this->belongsTo(Profile::class);
+    }
+
+    public function employee(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class);
+    }
+
+    public function createdReservations(): HasMany
+    {
+        return $this->hasMany(Reservation::class, 'created_by');
+    }
+
+    public function checkedInStays(): HasMany
+    {
+        return $this->hasMany(Stay::class, 'checked_in_by');
+    }
+
+    public function checkedOutStays(): HasMany
+    {
+        return $this->hasMany(Stay::class, 'checked_out_by');
+    }
+
+    public function recordedConsumptions(): HasMany
+    {
+        return $this->hasMany(Consumption::class, 'recorded_by');
+    }
+
+    public function openedCashRegisters(): HasMany
+    {
+        return $this->hasMany(CashRegister::class, 'opened_by');
+    }
+
+    public function closedCashRegisters(): HasMany
+    {
+        return $this->hasMany(CashRegister::class, 'closed_by');
+    }
+
+    public function recordedPayments(): HasMany
+    {
+        return $this->hasMany(Payment::class, 'recorded_by');
+    }
+
+    public function issuedInvoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class, 'issued_by');
+    }
+
+    public function activityLogs(): HasMany
+    {
+        return $this->hasMany(ActivityLog::class, 'user_id');
     }
 }

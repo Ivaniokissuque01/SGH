@@ -1,59 +1,20 @@
-<!DOCTYPE html>
-<html lang="pt">
-<head>
-    <meta charset="UTF-8">
-    <title>Relatório de quartos</title>
-    <style>
-        @page {
-            margin: 28px;
-        }
+@extends('admin.reports.pdf.layout')
 
-        body {
-            color: #2D3134;
-            font-family: DejaVu Sans, sans-serif;
-            font-size: 10px;
-        }
+@section('title', 'Relatório de quartos')
+@section('report_title', 'Relatório de quartos')
 
-        h1 {
-            margin-bottom: 4px;
-            font-size: 18px;
-        }
-
-        p {
-            margin: 0 0 10px;
-        }
-
-        table {
-            border-collapse: collapse;
-            width: 100%;
-        }
-
-        th,
-        td {
-            border: 1px solid #D9DDE1;
-            padding: 7px;
-            text-align: left;
-        }
-
-        th {
-            background: #F3F4F6;
-        }
-    </style>
-</head>
-<body>
-    <h1>SGH — Sistema de Gestão Hoteleira</h1>
-    <p>Relatório de quartos</p>
-    <p>Data de geração: {{ $generatedAt->format('d/m/Y H:i') }}</p>
-    @if (!empty($filters['room_type']) || !empty($filters['status']) || !empty($filters['start_date']) || !empty($filters['end_date']))
-        <p>
+@section('report_meta')
+    @if (!empty($filters['room_type_id']) || !empty($filters['status']) || !empty($filters['start_date']) || !empty($filters['end_date']))
+        <p class="meta">
             Filtros:
-            Tipo {{ $filters['room_type'] ?? 'todos' }};
             Estado {{ $filters['status'] ?? 'todos' }};
             Registo de {{ !empty($filters['start_date']) ? \Illuminate\Support\Carbon::parse($filters['start_date'])->format('d/m/Y') : 'qualquer data' }}
             até {{ !empty($filters['end_date']) ? \Illuminate\Support\Carbon::parse($filters['end_date'])->format('d/m/Y') : 'qualquer data' }}.
         </p>
     @endif
+@endsection
 
+@section('content')
     <table>
         <thead>
             <tr>
@@ -62,7 +23,7 @@
                 <th>Tipo de quarto</th>
                 <th>Piso</th>
                 <th>Capacidade</th>
-                <th>Preço por noite</th>
+                <th class="text-right">Tarifa / noite</th>
                 <th>Estado</th>
                 <th>Data de registo</th>
             </tr>
@@ -72,11 +33,11 @@
                 <tr>
                     <td>{{ $room->room_code }}</td>
                     <td>{{ $room->room_number }}</td>
-                    <td>{{ $room->room_type }}</td>
+                    <td>{{ $room->roomType?->name ?? '—' }}</td>
                     <td>{{ $room->floor }}</td>
                     <td>{{ $room->capacity }}</td>
-                    <td>{{ number_format((float) $room->price_per_night, 2, ',', '.') }} Kz</td>
-                    <td>{{ $room->status }}</td>
+                    <td class="text-right">{{ number_format((float) $room->effective_price, 2, ',', '.') }} Kz</td>
+                    <td>{{ $room->status->label() }}</td>
                     <td>{{ $room->created_at->format('d/m/Y') }}</td>
                 </tr>
             @empty
@@ -84,5 +45,6 @@
             @endforelse
         </tbody>
     </table>
-</body>
-</html>
+
+    <p class="summary"><strong>Total de quartos:</strong> {{ $rooms->count() }}</p>
+@endsection

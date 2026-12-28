@@ -22,7 +22,6 @@ class RoomTypeFactory extends Factory
             'description' => fake()->optional()->sentence(),
             'capacity' => fake()->numberBetween(1, 6),
             'price_per_night' => fake()->randomFloat(2, 10000, 100000),
-            'features' => fake()->optional()->words(4, true),
             'image' => null,
             'status' => true,
         ];

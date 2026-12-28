@@ -2,7 +2,9 @@
 
 namespace Database\Factories;
 
+use App\Enums\RoomStatus;
 use App\Models\Room;
+use App\Models\RoomType;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -18,12 +20,11 @@ class RoomFactory extends Factory
     public function definition(): array
     {
         return [
+            'room_type_id' => RoomType::factory(),
             'room_number' => fake()->unique()->numerify('###'),
-            'room_type' => fake()->randomElement(['Standard', 'Deluxe', 'Suite']),
             'floor' => fake()->numberBetween(0, 10),
-            'capacity' => fake()->numberBetween(1, 4),
-            'price_per_night' => fake()->randomFloat(2, 10000, 100000),
-            'status' => Room::STATUS_AVAILABLE,
+            'price_per_night_override' => null,
+            'status' => RoomStatus::Available,
             'image' => null,
             'description' => fake()->optional()->sentence(),
         ];
