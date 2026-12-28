@@ -63,7 +63,7 @@
                             <th>Preço Unit.</th>
                             <th>Data / Hora</th>
                             <th class="text-end">Total</th>
-                            <th class="text-end">Acções</th>
+                            <th class="text-end">Ações</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -78,11 +78,18 @@
                                 <td class="lg-mono">{{ $consumption->consumed_at->format('d/m/Y H:i') }}</td>
                                 <td class="lg-mono text-end fw-bold">{{ number_format((float) $consumption->total_price, 2, ',', '.') }} Kz</td>
                                 <td class="text-end">
-                                    <form action="{{ route('admin.consumptions.destroy', $consumption) }}" method="POST" onsubmit="return confirm('Remover este consumo e recalcular o total da reserva?');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-danger">Remover</button>
-                                    </form>
+                                    @include('admin.partials.row-actions', [
+                                        'label' => 'Consumo '.$consumption->service?->name,
+                                        'items' => [
+                                            [
+                                                'label' => 'Remover consumo',
+                                                'url' => route('admin.consumptions.destroy', $consumption),
+                                                'method' => 'DELETE',
+                                                'class' => 'text-danger',
+                                                'confirmation' => 'Remover este consumo e recalcular o total da reserva?',
+                                            ],
+                                        ],
+                                    ])
                                 </td>
                             </tr>
                         @empty

@@ -45,7 +45,6 @@ class UpdateRoomRequest extends FormRequest
             'room_number.required' => 'O número do quarto é obrigatório.',
             'room_number.unique' => 'Já existe um quarto com este número.',
             'floor.required' => 'O piso é obrigatório.',
-            'capacity.required' => 'A capacidade é obrigatória.',
             'price_per_night_override.numeric' => 'A tarifa personalizada deve ser numérica.',
             'status.required' => 'O estado é obrigatório.',
             'status.in' => 'O estado seleccionado é inválido.',

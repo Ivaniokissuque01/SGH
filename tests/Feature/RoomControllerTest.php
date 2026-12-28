@@ -29,6 +29,7 @@ test('a newly registered room receives a code, links to room type and defaults t
 
     $roomType = RoomType::factory()->create([
         'name' => 'Deluxe',
+        'capacity' => 2,
         'price_per_night' => '25000.00',
     ]);
 
@@ -40,7 +41,7 @@ test('a newly registered room receives a code, links to room type and defaults t
         'room_type_id' => $roomType->id,
         'room_number' => '101',
         'floor' => 1,
-        'capacity' => 2,
+        'capacity' => 20,
         'price_per_night_override' => null,
         'description' => 'Quarto com varanda',
     ])
@@ -52,6 +53,7 @@ test('a newly registered room receives a code, links to room type and defaults t
     expect($room->room_code)->toBe('QRT-001')
         ->and($room->room_type_id)->toBe($roomType->id)
         ->and($room->roomType->name)->toBe('Deluxe')
+        ->and($room->capacity)->toBe(2)
         ->and($room->effective_price)->toBe('25000.00')
         ->and($room->status)->toBe(RoomStatus::Available)
         ->and($room->description)->toBe('Quarto com varanda');
@@ -75,7 +77,6 @@ test('the database enforces unique room codes and room numbers', function () {
         'room_code' => $room->room_code,
         'room_number' => 'duplicate-code',
         'floor' => 0,
-        'capacity' => 1,
         'status' => RoomStatus::Available->value,
         'created_at' => now(),
         'updated_at' => now(),
@@ -85,7 +86,6 @@ test('the database enforces unique room codes and room numbers', function () {
         'room_type_id' => $room->room_type_id,
         'room_number' => $room->room_number,
         'floor' => 0,
-        'capacity' => 1,
         'status' => RoomStatus::Available,
     ]))->toThrow(QueryException::class);
 });
@@ -100,7 +100,6 @@ test('room images are stored on the public disk and invalid uploads are rejected
         'room_type_id' => $roomType->id,
         'room_number' => '401',
         'floor' => 4,
-        'capacity' => 2,
         'image' => UploadedFile::fake()->createWithContent(
             'room.jpg',
             file_get_contents(public_path('assest/images/roomgrid-img/pic-1.jpg')),
@@ -116,7 +115,6 @@ test('room images are stored on the public disk and invalid uploads are rejected
             'room_type_id' => $roomType->id,
             'room_number' => '402',
             'floor' => 4,
-            'capacity' => 2,
             'image' => UploadedFile::fake()->create('room.txt', 10, 'text/plain'),
         ])
         ->assertRedirect(route('admin.rooms.create'))
@@ -126,7 +124,11 @@ test('room images are stored on the public disk and invalid uploads are rejected
 test('editing a room updates its type override and preserves its code', function () {
     authenticateAsAdmin($this);
 
-    $suite = RoomType::factory()->create(['name' => 'Suite', 'price_per_night' => '50000.00']);
+    $suite = RoomType::factory()->create([
+        'name' => 'Suite',
+        'capacity' => 4,
+        'price_per_night' => '50000.00',
+    ]);
     $room = Room::factory()->create([
         'created_at' => Carbon::parse('2026-10-12 09:00:00'),
     ]);
@@ -136,7 +138,7 @@ test('editing a room updates its type override and preserves its code', function
         'room_type_id' => $suite->id,
         'room_number' => $room->room_number,
         'floor' => 3,
-        'capacity' => 4,
+        'capacity' => 1,
         'price_per_night_override' => '60000.00',
         'status' => RoomStatus::Reserved->value,
     ])
@@ -147,6 +149,7 @@ test('editing a room updates its type override and preserves its code', function
 
     expect($fresh->room_code)->toBe($code)
         ->and($fresh->room_type_id)->toBe($suite->id)
+        ->and($fresh->capacity)->toBe(4)
         ->and($fresh->effective_price)->toBe('60000.00')
         ->and($fresh->status)->toBe(RoomStatus::Reserved);
 });

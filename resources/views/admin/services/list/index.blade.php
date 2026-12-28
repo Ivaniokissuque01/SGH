@@ -30,9 +30,8 @@
             <div class="d-flex flex-wrap gap-2">
                 <a href="{{ route('admin.services.report') }}" class="btn btn-secondary">Relatório Serviços (PDF)</a>
                 <a href="{{ route('admin.consumptions.index') }}" class="btn btn-secondary">Histórico de Consumos</a>
-                <a href="{{ route('admin.consumptions.create') }}" class="btn btn-secondary">+ Lançar Consumo</a>
                 <a href="{{ route('admin.services.create') }}" class="btn btn-primary">+ Novo Serviço</a>
-                <a href="{{ route('admin.service-consumptions.create') }}" class="btn btn-primary">+ Registar consumo</a>
+                <a href="{{ route('admin.consumptions.create') }}" class="btn btn-primary">+ Lançar serviço na conta</a>
             </div>
         </div>
 
@@ -84,7 +83,7 @@
                             <th>IVA</th>
                             <th>Consumos</th>
                             <th>Estado</th>
-                            <th class="text-end">Acções</th>
+                            <th class="text-end">Ações</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -102,20 +101,25 @@
                                     </span>
                                 </td>
                                 <td class="text-end">
-                                    <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
-                                        <a href="{{ route('admin.services.show', $service) }}" class="btn btn-sm btn-info">Detalhes</a>
-                                        <a href="{{ route('admin.services.edit', $service) }}" class="btn btn-sm btn-primary">Editar</a>
-                                        <form action="{{ route('admin.services.toggle-status', $service) }}" method="POST">
-                                            @csrf
-                                            @method('PATCH')
-                                            <button type="submit" class="btn btn-sm btn-secondary">{{ $service->active ? 'Desactivar' : 'Activar' }}</button>
-                                        </form>
-                                        <form action="{{ route('admin.services.destroy', $service) }}" method="POST" onsubmit="return confirm('Tem a certeza de que deseja eliminar este serviço?');">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
-                                        </form>
-                                    </div>
+                                    @include('admin.partials.row-actions', [
+                                        'label' => $service->name,
+                                        'items' => [
+                                            ['label' => 'Ver detalhes', 'url' => route('admin.services.show', $service)],
+                                            ['label' => 'Editar serviço', 'url' => route('admin.services.edit', $service)],
+                                            [
+                                                'label' => $service->active ? 'Desactivar serviço' : 'Activar serviço',
+                                                'url' => route('admin.services.toggle-status', $service),
+                                                'method' => 'PATCH',
+                                            ],
+                                            [
+                                                'label' => 'Eliminar serviço',
+                                                'url' => route('admin.services.destroy', $service),
+                                                'method' => 'DELETE',
+                                                'class' => 'text-danger',
+                                                'confirmation' => 'Tem a certeza de que deseja eliminar este serviço?',
+                                            ],
+                                        ],
+                                    ])
                                 </td>
                             </tr>
                         @empty
@@ -152,7 +156,7 @@
                             <th>Preço Unit.</th>
                             <th>Data / Hora</th>
                             <th class="text-end">Total</th>
-                            <th class="text-end">Acções</th>
+                            <th class="text-end">Ações</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -167,11 +171,18 @@
                                 <td class="lg-mono">{{ $consumption->consumed_at->format('d/m/Y H:i') }}</td>
                                 <td class="lg-mono text-end fw-bold">{{ number_format((float) $consumption->total_price, 2, ',', '.') }} Kz</td>
                                 <td class="text-end">
-                                    <form action="{{ route('admin.consumptions.destroy', $consumption) }}" method="POST" onsubmit="return confirm('Remover este consumo e recalcular o total da reserva?');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-danger">Remover</button>
-                                    </form>
+                                    @include('admin.partials.row-actions', [
+                                        'label' => 'Consumo '.$consumption->service?->name,
+                                        'items' => [
+                                            [
+                                                'label' => 'Remover consumo',
+                                                'url' => route('admin.consumptions.destroy', $consumption),
+                                                'method' => 'DELETE',
+                                                'class' => 'text-danger',
+                                                'confirmation' => 'Remover este consumo e recalcular o total da reserva?',
+                                            ],
+                                        ],
+                                    ])
                                 </td>
                             </tr>
                         @empty
@@ -189,7 +200,10 @@
 
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <h3 class="card-title mb-0">Consumos adicionais registados por reserva</h3>
+                <div>
+                    <h3 class="card-title mb-0">Registos antigos de serviços</h3>
+                    <small class="text-muted">Estes registos históricos não foram lançados na conta da reserva. Novas utilizações devem ser lançadas em “Consumos Registados por Reserva”.</small>
+                </div>
                 <span class="lg-mono" style="font-size:0.82rem;color:var(--lg-ink-muted);">{{ $serviceConsumptions->total() }} registos</span>
             </div>
             <div class="table-responsive">
@@ -203,7 +217,6 @@
                             <th>Preço unitário aplicado</th>
                             <th>Data / Hora</th>
                             <th class="text-end">Total</th>
-                            <th class="text-end">Acções</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -216,21 +229,10 @@
                                 <td class="lg-mono">{{ number_format((float) $consumption->unit_price, 2, ',', '.') }} Kz</td>
                                 <td class="lg-mono">{{ $consumption->consumed_at->format('d/m/Y H:i') }}</td>
                                 <td class="text-end lg-mono fw-semibold">{{ number_format($consumption->quantity * (float) $consumption->unit_price, 2, ',', '.') }} Kz</td>
-                                <td class="text-end">
-                                    <div class="d-flex justify-content-end flex-wrap gap-1">
-                                        <a href="{{ route('admin.service-consumptions.show', $consumption) }}" class="btn btn-sm btn-info">Detalhes</a>
-                                        <a href="{{ route('admin.service-consumptions.edit', $consumption) }}" class="btn btn-sm btn-primary">Editar</a>
-                                        <form action="{{ route('admin.service-consumptions.destroy', $consumption) }}" method="POST" onsubmit="return confirm('Eliminar este consumo?');">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
-                                        </form>
-                                    </div>
-                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="text-center py-4 text-muted">Ainda não existem consumos registados.</td>
+                                <td colspan="7" class="text-center py-4 text-muted">Ainda não existem registos antigos.</td>
                             </tr>
                         @endforelse
                     </tbody>

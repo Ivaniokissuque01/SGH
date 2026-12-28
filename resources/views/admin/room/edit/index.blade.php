@@ -24,11 +24,12 @@
                             <select id="room_type_id" name="room_type_id" class="form-control @error('room_type_id') is-invalid @enderror" required>
                                 @foreach ($roomTypes as $roomType)
                                     <option value="{{ $roomType->id }}" @selected((string) old('room_type_id', $room->room_type_id) === (string) $roomType->id)>
-                                        {{ $roomType->name }} ({{ number_format((float) $roomType->price_per_night, 2, ',', '.') }} Kz / noite)
+                                        {{ $roomType->name }} — {{ $roomType->capacity }} {{ $roomType->capacity === 1 ? 'hóspede' : 'hóspedes' }} ({{ number_format((float) $roomType->price_per_night, 2, ',', '.') }} Kz / noite)
                                     </option>
                                 @endforeach
                             </select>
                             @error('room_type_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            <small class="form-text text-muted">A capacidade é definida no tipo de quarto seleccionado.</small>
                         </div>
                         <div class="col-md-4 mb-3">
                             <label for="floor" class="form-label">Piso</label>
@@ -36,9 +37,8 @@
                             @error('floor')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="col-md-4 mb-3">
-                            <label for="capacity" class="form-label">Capacidade (hóspedes)</label>
-                            <input id="capacity" type="number" min="1" max="255" name="capacity" value="{{ old('capacity', $room->capacity) }}" class="form-control @error('capacity') is-invalid @enderror" required>
-                            @error('capacity')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            <label for="capacity" class="form-label">Capacidade do tipo seleccionado</label>
+                            <input id="capacity" value="{{ $room->capacity }}" class="form-control" readonly>
                         </div>
                         <div class="col-md-4 mb-3">
                             <label for="price_per_night_override" class="form-label">Tarifa personalizada (Kz, opcional)</label>

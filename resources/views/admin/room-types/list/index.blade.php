@@ -120,7 +120,7 @@
                                 <th>Preço por noite</th>
                                 <th>Estado</th>
                                 <th>Data de registo</th>
-                                <th>Acções</th>
+                                <th class="text-end">Ações</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -145,27 +145,26 @@
                                         </span>
                                     </td>
                                     <td>{{ $roomType->created_at->format('d/m/Y') }}</td>
-                                    <td>
-                                        <div class="d-flex flex-wrap gap-1">
-                                            <a href="{{ route('admin.room-types.show', $roomType) }}" class="btn btn-sm btn-info">Detalhes</a>
-                                            <a href="{{ route('admin.room-types.edit', $roomType) }}" class="btn btn-sm btn-primary">Editar</a>
-                                            <form action="{{ route('admin.room-types.toggle-status', $roomType) }}" method="POST">
-                                                @csrf
-                                                @method('PATCH')
-                                                <button type="submit" class="btn btn-sm btn-warning">
-                                                    {{ $roomType->status ? 'Desactivar' : 'Activar' }}
-                                                </button>
-                                            </form>
-                                            <form
-                                                action="{{ route('admin.room-types.destroy', $roomType) }}"
-                                                method="POST"
-                                                onsubmit="return confirm('Tem a certeza de que deseja eliminar este tipo de quarto?');"
-                                            >
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
-                                            </form>
-                                        </div>
+                                    <td class="text-end">
+                                        @include('admin.partials.row-actions', [
+                                            'label' => $roomType->name,
+                                            'items' => [
+                                                ['label' => 'Ver detalhes', 'url' => route('admin.room-types.show', $roomType)],
+                                                ['label' => 'Editar tipo de quarto', 'url' => route('admin.room-types.edit', $roomType)],
+                                                [
+                                                    'label' => $roomType->status ? 'Desactivar tipo' : 'Activar tipo',
+                                                    'url' => route('admin.room-types.toggle-status', $roomType),
+                                                    'method' => 'PATCH',
+                                                ],
+                                                [
+                                                    'label' => 'Eliminar tipo',
+                                                    'url' => route('admin.room-types.destroy', $roomType),
+                                                    'method' => 'DELETE',
+                                                    'class' => 'text-danger',
+                                                    'confirmation' => 'Tem a certeza de que deseja eliminar este tipo de quarto?',
+                                                ],
+                                            ],
+                                        ])
                                     </td>
                                 </tr>
                             @endforeach

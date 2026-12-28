@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreRoomTypeRequest;
 use App\Http\Requests\Admin\UpdateRoomTypeRequest;
+use App\Models\Feature;
 use App\Models\RoomType;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
@@ -13,6 +14,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -47,17 +49,25 @@ class RoomTypeController extends Controller
 
     public function create(): View
     {
-        return view('admin.room-types.create.index');
+        return view('admin.room-types.create.index', [
+            'features' => Feature::query()->orderBy('name')->get(),
+        ]);
     }
 
     public function store(StoreRoomTypeRequest $request): RedirectResponse
     {
         $validated = $request->validated();
+        $featureIds = $validated['feature_ids'] ?? [];
+        unset($validated['feature_ids']);
+
         $validated['status'] = (bool) $validated['status'];
         $validated['image'] = $this->storeRoomTypeImage($request->file('image'));
 
         try {
-            RoomType::query()->create($validated);
+            DB::transaction(function () use ($validated, $featureIds): void {
+                $roomType = RoomType::query()->create($validated);
+                $roomType->features()->sync($featureIds);
+            });
         } catch (QueryException $exception) {
             if ($validated['image'] !== null) {
                 Storage::disk('public')->delete($validated['image']);
@@ -77,19 +87,27 @@ class RoomTypeController extends Controller
 
     public function show(RoomType $roomType): View
     {
-        $roomType->loadCount('rooms');
+        $roomType->load('features')->loadCount('rooms');
 
         return view('admin.room-types.details.index', compact('roomType'));
     }
 
     public function edit(RoomType $roomType): View
     {
-        return view('admin.room-types.edit.index', compact('roomType'));
+        $roomType->load('features');
+
+        return view('admin.room-types.edit.index', [
+            'roomType' => $roomType,
+            'features' => Feature::query()->orderBy('name')->get(),
+        ]);
     }
 
     public function update(UpdateRoomTypeRequest $request, RoomType $roomType): RedirectResponse
     {
         $validated = $request->validated();
+        $featureIds = $validated['feature_ids'] ?? [];
+        unset($validated['feature_ids']);
+
         $validated['status'] = (bool) $validated['status'];
 
         $oldImage = $roomType->image;
@@ -102,7 +120,10 @@ class RoomTypeController extends Controller
         }
 
         try {
-            $roomType->update($validated);
+            DB::transaction(function () use ($roomType, $validated, $featureIds): void {
+                $roomType->update($validated);
+                $roomType->features()->sync($featureIds);
+            });
         } catch (QueryException $exception) {
             if ($newImage !== null) {
                 Storage::disk('public')->delete($newImage);

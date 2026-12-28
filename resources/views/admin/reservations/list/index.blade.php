@@ -35,7 +35,7 @@
             <div class="card-body">
                 @if ($guests->isEmpty())
                     <div class="alert alert-warning">
-                        Registe primeiro um hóspede para poder criar uma reserva.
+                        Registe primeiro um hóspede activo para poder criar uma reserva.
                         <a href="{{ route('admin.guests.create') }}" class="alert-link">Cadastrar hóspede</a>
                     </div>
                 @endif
@@ -93,6 +93,44 @@
                             <input id="reservation-children" type="number" name="children" value="{{ old('children', 0) }}" min="0" max="20" class="form-control @error('children') is-invalid @enderror">
                             @error('children')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
+                        <div class="col-12">
+                            <hr>
+                            <h4 class="h6">Pagamento agora (opcional)</h4>
+                            <p class="small text-muted mb-0">
+                                Pode registar um sinal/parcela ou deixar o pagamento para depois.
+                                Registo manual de teste: não confirma transacções bancárias/TPA nem emite documento fiscal.
+                            </p>
+                        </div>
+                        @if ($paymentMethods->isEmpty())
+                            <div class="col-12">
+                                <div class="alert alert-warning mb-0">
+                                    Não há métodos de pagamento activos. Pode guardar a reserva e registar o pagamento mais tarde.
+                                </div>
+                            </div>
+                        @else
+                            <div class="col-md-4">
+                                <label for="reservation-payment-method" class="form-label">Método de pagamento</label>
+                                <select id="reservation-payment-method" name="payment_method_id" class="form-select @error('payment_method_id') is-invalid @enderror">
+                                    <option value="">Não registar pagamento agora</option>
+                                    @foreach ($paymentMethods as $paymentMethod)
+                                        <option value="{{ $paymentMethod->id }}" @selected((string) old('payment_method_id') === (string) $paymentMethod->id)>
+                                            {{ $paymentMethod->name }}{{ $paymentMethod->requires_reference ? ' · referência obrigatória' : '' }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('payment_method_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+                            <div class="col-md-4">
+                                <label for="reservation-payment-amount" class="form-label">Montante pago (Kz)</label>
+                                <input id="reservation-payment-amount" type="number" name="payment_amount" value="{{ old('payment_amount') }}" min="0.01" step="0.01" class="form-control @error('payment_amount') is-invalid @enderror">
+                                @error('payment_amount')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+                            <div class="col-md-4">
+                                <label for="reservation-payment-reference" class="form-label">Referência</label>
+                                <input id="reservation-payment-reference" name="reference" value="{{ old('reference') }}" maxlength="100" class="form-control @error('reference') is-invalid @enderror">
+                                @error('reference')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+                        @endif
                     </div>
                     <button type="submit" class="btn btn-primary mt-3" @disabled($guests->isEmpty() || $rooms->isEmpty())>Guardar Reserva</button>
                 </form>
@@ -134,6 +172,7 @@
                             <th>Noites</th>
                             <th>Total</th>
                             <th>Estado</th>
+                            <th class="text-end">Serviços</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -154,10 +193,20 @@
                                 <td class="lg-mono">{{ $reservation->check_in_date->diffInDays($reservation->check_out_date) }}</td>
                                 <td class="lg-mono">{{ number_format((float) $reservation->total_amount, 2, ',', '.') }} Kz</td>
                                 <td><span class="lg-pill lg-pill-emerald">{{ $reservation->status->label() }}</span></td>
+                                <td class="text-end">
+                                    @if (in_array($reservation->status->value, \App\Enums\ReservationStatus::activeValues(), true))
+                                        <a
+                                            href="{{ route('admin.consumptions.create', ['reservation_id' => $reservation->id]) }}"
+                                            class="btn btn-sm btn-secondary"
+                                        >Lançar serviço</a>
+                                    @else
+                                        <span class="text-muted">—</span>
+                                    @endif
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="text-center py-4 text-muted">Ainda não existem reservas que correspondam à pesquisa.</td>
+                                <td colspan="9" class="text-center py-4 text-muted">Ainda não existem reservas que correspondam à pesquisa.</td>
                             </tr>
                         @endforelse
                     </tbody>

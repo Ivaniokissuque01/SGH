@@ -53,9 +53,27 @@
                             @error('description')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="col-12 mb-3">
-                            <label for="features" class="form-label">Características (opcional)</label>
-                            <textarea id="features" name="features" rows="3" class="form-control @error('features') is-invalid @enderror">{{ old('features', $roomType->features) }}</textarea>
-                            @error('features')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            <fieldset>
+                                <legend class="form-label">Características (opcional)</legend>
+                                @php($selectedFeatureIds = is_array(old('feature_ids')) ? old('feature_ids') : $roomType->features->modelKeys())
+                                @forelse ($features as $feature)
+                                    <div class="form-check form-check-inline">
+                                        <input
+                                            id="feature-{{ $feature->id }}"
+                                            type="checkbox"
+                                            name="feature_ids[]"
+                                            value="{{ $feature->id }}"
+                                            class="form-check-input @error('feature_ids') is-invalid @enderror"
+                                            @checked(in_array($feature->id, $selectedFeatureIds))
+                                        >
+                                        <label for="feature-{{ $feature->id }}" class="form-check-label">{{ $feature->name }}</label>
+                                    </div>
+                                @empty
+                                    <p class="text-muted mb-0">Não existem características disponíveis. Execute o seeder de características para as carregar.</p>
+                                @endforelse
+                                @error('feature_ids')<div class="text-danger small">{{ $message }}</div>@enderror
+                                @error('feature_ids.*')<div class="text-danger small">{{ $message }}</div>@enderror
+                            </fieldset>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="created_at" class="form-label">Data de registo</label>

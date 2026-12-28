@@ -32,6 +32,10 @@ test('payment method seeder is idempotent and report downloads valid PDF', funct
     $this->seed(PaymentMethodSeeder::class);
 
     expect(PaymentMethod::query()->where('code', 'cash')->count())->toBe(1);
+    $this->assertDatabaseHas('payment_methods', [
+        'code' => 'cash',
+        'name' => 'Numerário',
+    ]);
 
     $response = $this->get(route('admin.payment-methods.report'))
         ->assertOk()

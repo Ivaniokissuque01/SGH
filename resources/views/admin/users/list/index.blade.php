@@ -63,21 +63,32 @@
                                     </span>
                                 </td>
                                 <td class="text-end">
-                                    <a href="{{ route('admin.users.edit', $user) }}" class="btn btn-sm btn-outline-primary">Editar</a>
+                                    @php
+                                        $userActions = [
+                                            ['label' => 'Editar conta', 'url' => route('admin.users.edit', $user)],
+                                        ];
+                                    @endphp
                                     @if (! auth()->user()->is($user))
-                                        <form action="{{ route('admin.users.reset-password', $user) }}" method="POST" class="d-inline" onsubmit="return confirm('Gerar uma nova senha temporária?');">
-                                            @csrf
-                                            @method('PATCH')
-                                            <button type="submit" class="btn btn-sm btn-outline-secondary">Repor senha</button>
-                                        </form>
-                                        <form action="{{ route('admin.users.toggle-status', $user) }}" method="POST" class="d-inline" onsubmit="return confirm('Alterar o estado desta conta?');">
-                                            @csrf
-                                            @method('PATCH')
-                                            <button type="submit" class="btn btn-sm {{ $user->is_active ? 'btn-outline-danger' : 'btn-outline-success' }}">
-                                                {{ $user->is_active ? 'Desactivar' : 'Activar' }}
-                                            </button>
-                                        </form>
+                                        @php
+                                            $userActions[] = [
+                                                'label' => 'Repor senha',
+                                                'url' => route('admin.users.reset-password', $user),
+                                                'method' => 'PATCH',
+                                                'confirmation' => 'Gerar uma nova senha temporária?',
+                                            ];
+                                            $userActions[] = [
+                                                'label' => $user->is_active ? 'Desactivar conta' : 'Activar conta',
+                                                'url' => route('admin.users.toggle-status', $user),
+                                                'method' => 'PATCH',
+                                                'class' => $user->is_active ? 'text-danger' : 'text-success',
+                                                'confirmation' => 'Alterar o estado desta conta?',
+                                            ];
+                                        @endphp
                                     @endif
+                                    @include('admin.partials.row-actions', [
+                                        'label' => $user->display_name,
+                                        'items' => $userActions,
+                                    ])
                                 </td>
                             </tr>
                         @empty

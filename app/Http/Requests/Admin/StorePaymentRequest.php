@@ -25,7 +25,7 @@ class StorePaymentRequest extends FormRequest
         return [
             'reservation_id' => ['required', 'integer', 'exists:reservations,id'],
             'payment_method_id' => ['required', 'integer', 'exists:payment_methods,id'],
-            'amount' => ['required', 'numeric', 'gt:0'],
+            'amount' => ['required', 'numeric', 'decimal:0,2', 'gt:0'],
             'reference' => ['nullable', 'string', 'max:100'],
         ];
     }
@@ -79,6 +79,7 @@ class StorePaymentRequest extends FormRequest
             'payment_method_id.exists' => 'O método de pagamento seleccionado não existe.',
             'amount.required' => 'Introduza o montante recebido.',
             'amount.numeric' => 'O montante deve ser numérico.',
+            'amount.decimal' => 'O montante deve ter no máximo duas casas decimais.',
             'amount.gt' => 'O montante deve ser superior a zero.',
         ];
     }

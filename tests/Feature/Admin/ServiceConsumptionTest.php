@@ -47,109 +47,51 @@ test('services and reservations can be registered for consumption records', func
     $this->assertModelExists($service);
 });
 
-test('a consumption records its applied unit price and displays the related reservation and service', function () {
+test('service use is started from a guest reservation and sent to the billable consumption flow', function () {
     authenticateAsAdmin($this);
 
     $guest = Guest::factory()->create();
     $reservation = Reservation::factory()->for($guest)->create(['code' => 'RSV-2051']);
-    $service = Service::factory()->create([
-        'name' => 'Spa',
-        'unit_price' => '55000.00',
-    ]);
+
+    $this->get(route('admin.reservations.index'))
+        ->assertOk()
+        ->assertSee(route('admin.consumptions.create', ['reservation_id' => $reservation->id]));
 
     $this->get(route('admin.service-consumptions.create'))
+        ->assertRedirect(route('admin.consumptions.create'));
+
+    $this->get(route('admin.consumptions.create', ['reservation_id' => $reservation->id]))
         ->assertOk()
-        ->assertSee('Preço unitário aplicado');
-
-    $this->post(route('admin.service-consumptions.store'), [
-        'reservation_id' => $reservation->id,
-        'service_id' => $service->id,
-        'quantity' => 2,
-        'unit_price' => '52500.00',
-        'consumed_at' => '2026-12-27T18:35',
-    ])
-        ->assertRedirect(route('admin.services.index'))
-        ->assertSessionHas('success', 'Consumo de serviço registado com sucesso.');
-
-    $consumption = ServiceConsumption::query()->firstOrFail();
-
-    expect($consumption->unit_price)->toBe('52500.00')
-        ->and($consumption->reservation->is($reservation))->toBeTrue()
-        ->and($consumption->service->is($service))->toBeTrue();
-
-    $service->update(['unit_price' => '60000.00']);
-
-    expect($consumption->fresh()->unit_price)->toBe('52500.00');
-
-    $this->get(route('admin.service-consumptions.show', $consumption))
-        ->assertOk()
-        ->assertSee($reservation->code)
         ->assertSee($guest->name)
-        ->assertSee('105.000,00 Kz');
+        ->assertSee('Registar utilização e lançar na conta');
 });
 
-test('invalid consumption references and quantities are rejected without saving', function () {
-    authenticateAsAdmin($this);
-
-    $this->from(route('admin.service-consumptions.create'))
-        ->post(route('admin.service-consumptions.store'), [
-            'reservation_id' => 999,
-            'service_id' => 999,
-            'quantity' => 0,
-            'unit_price' => '-1',
-            'consumed_at' => 'not-a-date',
-        ])
-        ->assertRedirect(route('admin.service-consumptions.create'))
-        ->assertSessionHasErrors([
-            'reservation_id',
-            'service_id',
-            'quantity',
-            'unit_price',
-            'consumed_at',
-        ]);
-
-    $reservation = Reservation::factory()->create();
-    $service = Service::factory()->create();
-
-    $this->from(route('admin.service-consumptions.create'))
-        ->post(route('admin.service-consumptions.store'), [
-            'reservation_id' => $reservation->id,
-            'service_id' => $service->id,
-            'quantity' => 1,
-            'unit_price' => '12.345',
-            'consumed_at' => '2026-12-27T18:35',
-        ])
-        ->assertRedirect(route('admin.service-consumptions.create'))
-        ->assertSessionHasErrors(['unit_price']);
-
-    $this->assertDatabaseCount('service_consumptions', 0);
-});
-
-test('consumptions can be updated and deleted', function () {
+test('legacy service consumption records remain readable but are marked as not billed', function () {
     authenticateAsAdmin($this);
 
     $consumption = ServiceConsumption::factory()->create();
-    $reservation = Reservation::factory()->create();
-    $service = Service::factory()->create();
 
-    $this->put(route('admin.service-consumptions.update', $consumption), [
-        'reservation_id' => $reservation->id,
-        'service_id' => $service->id,
-        'quantity' => 3,
-        'unit_price' => '12000.00',
-        'consumed_at' => '2026-12-26T12:15',
-    ])
-        ->assertRedirect(route('admin.service-consumptions.show', $consumption))
-        ->assertSessionHas('success', 'Consumo actualizado com sucesso.');
+    $this->get(route('admin.service-consumptions.show', $consumption))
+        ->assertOk()
+        ->assertSee('não foi lançado na conta da reserva')
+        ->assertDontSee('Editar consumo');
+});
 
-    expect($consumption->fresh()->quantity)->toBe(3)
-        ->and($consumption->fresh()->unit_price)->toBe('12000.00');
+test('legacy service consumption records cannot be created or changed through the retired form routes', function () {
+    authenticateAsAdmin($this);
 
-    $this->delete(route('admin.service-consumptions.destroy', $consumption))
-        ->assertRedirect(route('admin.services.index'))
-        ->assertSessionHas('success', 'Consumo eliminado com sucesso.');
+    $consumption = ServiceConsumption::factory()->create();
 
-    $this->assertDatabaseMissing('service_consumptions', ['id' => $consumption->id]);
+    $this->post('/admin/service-consumptions', [])
+        ->assertNotFound();
+
+    $this->put('/admin/service-consumptions/'.$consumption->id, [])
+        ->assertMethodNotAllowed();
+
+    $this->delete('/admin/service-consumptions/'.$consumption->id)
+        ->assertMethodNotAllowed();
+
+    $this->assertModelExists($consumption);
 });
 
 test('a service with additional consumption records cannot be deleted', function () {

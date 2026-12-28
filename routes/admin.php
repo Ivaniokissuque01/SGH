@@ -28,9 +28,10 @@ Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard
 Route::get('reservations', [OperationsController::class, 'reservations'])->name('reservations.index');
 Route::get('checkin', [OperationsController::class, 'checkin'])->name('checkin.index');
 Route::post('reservations', [ReservationController::class, 'store'])->name('reservations.store');
-Route::resource('service-consumptions', ServiceConsumptionController::class)
-    ->except(['index'])
-    ->parameters(['service-consumptions' => 'serviceConsumption']);
+Route::get('service-consumptions/create', [ServiceConsumptionController::class, 'create'])
+    ->name('service-consumptions.create');
+Route::get('service-consumptions/{serviceConsumption}', [ServiceConsumptionController::class, 'show'])
+    ->name('service-consumptions.show');
 Route::get('payments', [PaymentController::class, 'index'])->name('payments.index');
 Route::post('payments', [PaymentController::class, 'store'])->name('payments.store');
 Route::get('reports', [OperationsController::class, 'reports'])->name('reports.index');

@@ -105,7 +105,7 @@
                                 <th>Nome</th>
                                 <th>Estado</th>
                                 <th>Data de registo</th>
-                                <th>Acções</th>
+                                <th class="text-end">Ações</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -119,27 +119,26 @@
                                         </span>
                                     </td>
                                     <td>{{ $paymentMethod->created_at->format('d/m/Y') }}</td>
-                                    <td>
-                                        <div class="d-flex flex-wrap gap-1">
-                                            <a href="{{ route('admin.payment-methods.show', $paymentMethod) }}" class="btn btn-sm btn-info">Detalhes</a>
-                                            <a href="{{ route('admin.payment-methods.edit', $paymentMethod) }}" class="btn btn-sm btn-primary">Editar</a>
-                                            <form action="{{ route('admin.payment-methods.toggle-status', $paymentMethod) }}" method="POST">
-                                                @csrf
-                                                @method('PATCH')
-                                                <button type="submit" class="btn btn-sm btn-warning">
-                                                    {{ $paymentMethod->active ? 'Desactivar' : 'Activar' }}
-                                                </button>
-                                            </form>
-                                            <form
-                                                action="{{ route('admin.payment-methods.destroy', $paymentMethod) }}"
-                                                method="POST"
-                                                onsubmit="return confirm('Tem a certeza de que deseja eliminar este método de pagamento?');"
-                                            >
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
-                                            </form>
-                                        </div>
+                                    <td class="text-end">
+                                        @include('admin.partials.row-actions', [
+                                            'label' => $paymentMethod->name,
+                                            'items' => [
+                                                ['label' => 'Ver detalhes', 'url' => route('admin.payment-methods.show', $paymentMethod)],
+                                                ['label' => 'Editar método', 'url' => route('admin.payment-methods.edit', $paymentMethod)],
+                                                [
+                                                    'label' => $paymentMethod->active ? 'Desactivar método' : 'Activar método',
+                                                    'url' => route('admin.payment-methods.toggle-status', $paymentMethod),
+                                                    'method' => 'PATCH',
+                                                ],
+                                                [
+                                                    'label' => 'Eliminar método',
+                                                    'url' => route('admin.payment-methods.destroy', $paymentMethod),
+                                                    'method' => 'DELETE',
+                                                    'class' => 'text-danger',
+                                                    'confirmation' => 'Tem a certeza de que deseja eliminar este método de pagamento?',
+                                                ],
+                                            ],
+                                        ])
                                     </td>
                                 </tr>
                             @endforeach

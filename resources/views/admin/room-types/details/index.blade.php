@@ -41,7 +41,13 @@
                             <dd class="col-sm-7">{{ number_format((float) $roomType->price_per_night, 2, ',', '.') }} Kz</dd>
 
                             <dt class="col-sm-5">Características</dt>
-                            <dd class="col-sm-7" style="white-space: pre-line;">{{ $roomType->features ?: 'Sem características registadas.' }}</dd>
+                            <dd class="col-sm-7">
+                                @forelse ($roomType->features as $feature)
+                                    <span class="badge bg-light text-dark">{{ $feature->name }}</span>
+                                @empty
+                                    Sem características registadas.
+                                @endforelse
+                            </dd>
 
                             <dt class="col-sm-5">Data de registo</dt>
                             <dd class="col-sm-7">{{ $roomType->created_at->format('d/m/Y H:i') }}</dd>

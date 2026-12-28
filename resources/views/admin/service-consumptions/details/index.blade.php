@@ -8,6 +8,9 @@
         @if (session('success'))
             <div class="alert alert-success">{{ session('success') }}</div>
         @endif
+        <div class="alert alert-warning">
+            Este é um registo histórico que não foi lançado na conta da reserva. Para novas utilizações, use o fluxo de consumos faturáveis.
+        </div>
 
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
@@ -39,7 +42,6 @@
                     <dt class="col-sm-4">Data e hora do consumo</dt>
                     <dd class="col-sm-8">{{ $serviceConsumption->consumed_at->format('d/m/Y H:i') }}</dd>
                 </dl>
-                <a href="{{ route('admin.service-consumptions.edit', $serviceConsumption) }}" class="btn btn-primary">Editar consumo</a>
                 <a href="{{ route('admin.services.index') }}" class="btn btn-secondary">Voltar à lista</a>
             </div>
         </div>

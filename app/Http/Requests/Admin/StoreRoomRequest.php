@@ -38,7 +38,6 @@ class StoreRoomRequest extends FormRequest
             'room_number.required' => 'O número do quarto é obrigatório.',
             'room_number.unique' => 'Já existe um quarto com este número.',
             'floor.required' => 'O piso é obrigatório.',
-            'capacity.required' => 'A capacidade é obrigatória.',
             'price_per_night_override.numeric' => 'A tarifa personalizada deve ser numérica.',
             'image.image' => 'O ficheiro deve ser uma imagem válida.',
             'image.mimes' => 'A imagem deve estar no formato JPG, PNG ou WEBP.',

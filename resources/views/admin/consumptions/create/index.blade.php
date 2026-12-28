@@ -23,14 +23,15 @@
         @else
             <div class="card">
                 <div class="card-header">
-                    <h4 class="card-title">Lançar consumo na conta da reserva</h4>
+                    <h4 class="card-title">Registar utilização de serviço</h4>
                 </div>
                 <div class="card-body">
+                    <p class="text-muted">Escolha a reserva do hóspede e o serviço utilizado. O preço fica registado e o total da conta é recalculado.</p>
                     <form action="{{ route('admin.consumptions.store') }}" method="POST">
                         @csrf
                         <div class="row">
                             <div class="col-md-6 mb-3">
-                                <label for="reservation_id" class="form-label">Reserva</label>
+                                <label for="reservation_id" class="form-label">Hóspede / reserva</label>
                                 <select id="reservation_id" name="reservation_id" class="form-control @error('reservation_id') is-invalid @enderror" required>
                                     <option value="">Seleccione a reserva</option>
                                     @foreach ($reservations as $reservation)
@@ -93,7 +94,7 @@
                             <strong id="consumption-preview" class="lg-mono">0,00 Kz</strong>
                         </div>
 
-                        <button type="submit" class="btn btn-primary">Registar consumo</button>
+                        <button type="submit" class="btn btn-primary">Registar utilização e lançar na conta</button>
                         <a href="{{ route('admin.services.index') }}" class="btn btn-secondary">Cancelar</a>
                     </form>
                 </div>

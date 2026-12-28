@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\EntityStatus;
 use App\Enums\ReservationStatus;
 use App\Enums\RoomStatus;
 use App\Http\Controllers\Controller;
@@ -55,11 +56,18 @@ class OperationsController extends Controller
 
         return view('admin.reservations.list.index', [
             'reservations' => $reservations,
-            'guests' => Guest::query()->orderBy('name')->get(),
+            'guests' => Guest::query()
+                ->where('status', EntityStatus::Active->value)
+                ->orderBy('name')
+                ->get(),
             'rooms' => Room::query()
                 ->with('roomType')
                 ->where('status', RoomStatus::Available->value)
                 ->orderBy('room_number')
+                ->get(),
+            'paymentMethods' => PaymentMethod::query()
+                ->where('active', true)
+                ->orderBy('name')
                 ->get(),
             'statuses' => ReservationStatus::cases(),
             'filters' => $filters,

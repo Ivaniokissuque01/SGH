@@ -134,7 +134,7 @@
                                 <th>Telefone</th>
                                 <th>E-mail</th>
                                 <th>Estado</th>
-                                <th>Acções</th>
+                                <th class="text-end">Ações</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -160,20 +160,21 @@
                                     <td>{{ $guest->phone }}</td>
                                     <td>{{ $guest->email ?: '—' }}</td>
                                     <td><span class="lg-pill {{ $guest->status === \App\Enums\EntityStatus::Active ? 'lg-pill-emerald' : 'lg-pill-crimson' }}">{{ $guest->status->label() }}</span></td>
-                                    <td>
-                                        <div class="d-flex flex-wrap gap-1">
-                                            <a href="{{ route('admin.guests.show', $guest) }}" class="btn btn-sm btn-info">Detalhes</a>
-                                            <a href="{{ route('admin.guests.edit', $guest) }}" class="btn btn-sm btn-primary">Editar</a>
-                                            <form
-                                                action="{{ route('admin.guests.destroy', $guest) }}"
-                                                method="POST"
-                                                onsubmit="return confirm('Tem a certeza de que deseja eliminar este registo?');"
-                                            >
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
-                                            </form>
-                                        </div>
+                                    <td class="text-end">
+                                        @include('admin.partials.row-actions', [
+                                            'label' => $guest->name,
+                                            'items' => [
+                                                ['label' => 'Ver detalhes', 'url' => route('admin.guests.show', $guest)],
+                                                ['label' => 'Editar hóspede', 'url' => route('admin.guests.edit', $guest)],
+                                                [
+                                                    'label' => 'Eliminar hóspede',
+                                                    'url' => route('admin.guests.destroy', $guest),
+                                                    'method' => 'DELETE',
+                                                    'class' => 'text-danger',
+                                                    'confirmation' => 'Tem a certeza de que deseja eliminar este registo?',
+                                                ],
+                                            ],
+                                        ])
                                     </td>
                                 </tr>
                             @endforeach

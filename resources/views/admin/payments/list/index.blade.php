@@ -8,6 +8,11 @@
         <div class="alert alert-success">{{ session('success') }}</div>
     @endif
 
+    <div class="alert alert-warning" role="status">
+        Modo de teste/manual: este ecrã apenas regista o montante e a referência introduzidos.
+        Não confirma transacções com bancos ou TPA nem emite documentos fiscais certificados pela AGT.
+    </div>
+
     <div class="card mb-4">
         <div class="card-header">
             <h3 class="card-title mb-0">Registar Pagamento</h3>

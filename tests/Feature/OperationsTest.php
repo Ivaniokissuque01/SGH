@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EntityStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\ReservationStatus;
 use App\Enums\RoomStatus;
@@ -153,6 +154,7 @@ test('check-in and payment pages show records from the database', function () {
 
     $this->get(route('admin.payments.index'))
         ->assertOk()
+        ->assertSee('Modo de teste/manual')
         ->assertSee('Marta da Silva')
         ->assertSee('TPA Teste')
         ->assertSee('TX-914')
@@ -269,6 +271,25 @@ test('payments cannot exceed the remaining reservation balance', function () {
     $this->assertDatabaseCount('payments', 0);
 });
 
+test('payments reject amounts with more than two decimal places', function () {
+    authenticateAsAdmin($this);
+    $reservation = Reservation::factory()->create(['total_amount' => 1000]);
+    $paymentMethod = PaymentMethod::factory()->create();
+
+    $this->from(route('admin.payments.index'))
+        ->post(route('admin.payments.store'), [
+            'reservation_id' => $reservation->id,
+            'payment_method_id' => $paymentMethod->id,
+            'amount' => '25.123',
+        ])
+        ->assertRedirect(route('admin.payments.index'))
+        ->assertSessionHasErrors([
+            'amount' => 'O montante deve ter no máximo duas casas decimais.',
+        ]);
+
+    $this->assertDatabaseCount('payments', 0);
+});
+
 test('payments cannot be recorded for cancelled reservations', function () {
     authenticateAsAdmin($this);
     $reservation = Reservation::factory()->create(['status' => ReservationStatus::Cancelled]);
@@ -291,6 +312,7 @@ test('a reservation is saved and appears in the reservations list', function () 
 
     $guest = Guest::factory()->create();
     $room = Room::factory()->create();
+    $paymentMethod = PaymentMethod::factory()->create(['name' => 'Numerário']);
     $checkIn = now()->addDays(2)->toDateString();
     $checkOut = now()->addDays(4)->toDateString();
 
@@ -314,7 +336,128 @@ test('a reservation is saved and appears in the reservations list', function () 
         ->assertOk()
         ->assertSee($reservation->code)
         ->assertSee($guest->name)
-        ->assertSee($room->room_number);
+        ->assertSee($room->room_number)
+        ->assertSee('Pagamento agora (opcional)')
+        ->assertSee($paymentMethod->name);
+
+    $this->assertDatabaseCount('payments', 0);
+});
+
+test('inactive guests are not offered or accepted for new reservations', function () {
+    authenticateAsAdmin($this);
+
+    $inactiveGuest = Guest::factory()->create([
+        'name' => 'Hóspede Inactivo',
+        'status' => EntityStatus::Inactive,
+    ]);
+    $room = Room::factory()->create();
+
+    $this->get(route('admin.reservations.index'))
+        ->assertOk()
+        ->assertDontSee('Hóspede Inactivo');
+
+    $this->from(route('admin.reservations.index'))
+        ->post(route('admin.reservations.store'), [
+            'guest_id' => $inactiveGuest->id,
+            'room_id' => $room->id,
+            'check_in_date' => now()->addDays(2)->toDateString(),
+            'check_out_date' => now()->addDays(3)->toDateString(),
+            'adults' => 1,
+        ])
+        ->assertRedirect(route('admin.reservations.index'))
+        ->assertSessionHasErrors([
+            'guest_id' => 'Seleccione um hóspede activo para criar a reserva.',
+        ]);
+
+    $this->assertDatabaseCount('reservations', 0);
+});
+
+test('a reservation can record a partial payment while it is created', function () {
+    $admin = authenticateAsAdmin($this);
+    $guest = Guest::factory()->create();
+    $room = Room::factory()->create(['price_per_night_override' => 10000]);
+    $paymentMethod = PaymentMethod::factory()->create(['requires_reference' => true]);
+    $checkIn = now()->addDays(2)->toDateString();
+    $checkOut = now()->addDays(4)->toDateString();
+
+    $this->post(route('admin.reservations.store'), [
+        'guest_id' => $guest->id,
+        'room_id' => $room->id,
+        'check_in_date' => $checkIn,
+        'check_out_date' => $checkOut,
+        'adults' => 1,
+        'children' => 0,
+        'payment_method_id' => $paymentMethod->id,
+        'payment_amount' => '5000.00',
+        'reference' => 'TEST-RES-001',
+    ])
+        ->assertRedirect(route('admin.reservations.index'))
+        ->assertSessionHas('success');
+
+    $reservation = Reservation::query()->with('payments')->firstOrFail();
+    $payment = $reservation->payments->firstOrFail();
+
+    expect($reservation->total_amount)->toBe('20000.00')
+        ->and($payment->amount)->toBe('5000.00')
+        ->and($payment->reference)->toBe('TEST-RES-001')
+        ->and($payment->recorded_by)->toBe($admin->id)
+        ->and($payment->receipt_code)->toStartWith('REC-');
+
+    $this->assertDatabaseHas('payments', [
+        'reservation_id' => $reservation->id,
+        'payment_method_id' => $paymentMethod->id,
+        'status' => PaymentStatus::Paid->value,
+    ]);
+});
+
+test('a reservation with a method requiring a reference is not saved without one', function () {
+    authenticateAsAdmin($this);
+    $guest = Guest::factory()->create();
+    $room = Room::factory()->create();
+    $paymentMethod = PaymentMethod::factory()->create(['requires_reference' => true]);
+
+    $this->from(route('admin.reservations.index'))
+        ->post(route('admin.reservations.store'), [
+            'guest_id' => $guest->id,
+            'room_id' => $room->id,
+            'check_in_date' => now()->addDays(2)->toDateString(),
+            'check_out_date' => now()->addDays(3)->toDateString(),
+            'adults' => 1,
+            'payment_method_id' => $paymentMethod->id,
+            'payment_amount' => '1000.00',
+        ])
+        ->assertRedirect(route('admin.reservations.index'))
+        ->assertSessionHasErrors([
+            'reference' => 'Este método de pagamento exige uma referência.',
+        ]);
+
+    $this->assertDatabaseCount('reservations', 0);
+    $this->assertDatabaseCount('payments', 0);
+});
+
+test('a reservation cannot be saved when its initial payment exceeds the reservation total', function () {
+    authenticateAsAdmin($this);
+    $guest = Guest::factory()->create();
+    $room = Room::factory()->create(['price_per_night_override' => 10000]);
+    $paymentMethod = PaymentMethod::factory()->create();
+
+    $this->from(route('admin.reservations.index'))
+        ->post(route('admin.reservations.store'), [
+            'guest_id' => $guest->id,
+            'room_id' => $room->id,
+            'check_in_date' => now()->addDays(2)->toDateString(),
+            'check_out_date' => now()->addDays(3)->toDateString(),
+            'adults' => 1,
+            'payment_method_id' => $paymentMethod->id,
+            'payment_amount' => '10000.01',
+        ])
+        ->assertRedirect(route('admin.reservations.index'))
+        ->assertSessionHasErrors([
+            'payment_amount' => 'O montante não pode exceder o total da reserva.',
+        ]);
+
+    $this->assertDatabaseCount('reservations', 0);
+    $this->assertDatabaseCount('payments', 0);
 });
 
 test('a room cannot be booked for overlapping dates', function () {

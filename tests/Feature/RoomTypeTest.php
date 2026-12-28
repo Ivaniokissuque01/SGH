@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Feature;
 use App\Models\RoomType;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -14,13 +15,17 @@ test('room types can be registered with a stored image and rendered in Kz', func
     authenticateAsAdmin($this);
 
     Storage::fake('public');
+    $features = collect([
+        Feature::query()->create(['name' => 'Ar condicionado']),
+        Feature::query()->create(['name' => 'Wi-Fi']),
+    ]);
 
     $this->post(route('admin.room-types.store'), [
         'name' => 'Suite Deluxe',
         'description' => 'Quarto com varanda.',
         'capacity' => 2,
         'price_per_night' => '45000.00',
-        'features' => 'Ar condicionado, televisão e Wi-Fi.',
+        'feature_ids' => $features->pluck('id')->all(),
         'image' => UploadedFile::fake()->createWithContent(
             'suite.jpg',
             file_get_contents(public_path('assest/images/roomgrid-img/pic-1.jpg')),
@@ -35,9 +40,15 @@ test('room types can be registered with a stored image and rendered in Kz', func
     expect($roomType->name)->toBe('Suite Deluxe')
         ->and($roomType->capacity)->toBe(2)
         ->and($roomType->price_per_night)->toBe('45000.00')
-        ->and($roomType->status)->toBeTrue();
+        ->and($roomType->status)->toBeTrue()
+        ->and($roomType->features->modelKeys())->toBe($features->pluck('id')->all());
 
     Storage::disk('public')->assertExists($roomType->image);
+
+    $this->get(route('admin.room-types.show', $roomType))
+        ->assertOk()
+        ->assertSee('Ar condicionado')
+        ->assertSee('Wi-Fi');
 });
 
 test('room type names are unique and invalid numeric values preserve submitted input', function () {
@@ -88,6 +99,40 @@ test('room types can be edited, toggled and deleted when unused', function () {
 
     $this->assertDatabaseMissing('room_types', ['id' => $roomType->id]);
     Storage::disk('public')->assertMissing('room-types/presidential.jpg');
+});
+
+test('selected room type features are synced and unknown feature ids are rejected', function () {
+    authenticateAsAdmin($this);
+
+    $selectedFeature = Feature::query()->create(['name' => 'Wi-Fi']);
+    $otherFeature = Feature::query()->create(['name' => 'Varanda']);
+    $roomType = RoomType::factory()->create();
+    $roomType->features()->attach($selectedFeature);
+
+    $this->put(route('admin.room-types.update', $roomType), [
+        'name' => $roomType->name,
+        'capacity' => $roomType->capacity,
+        'price_per_night' => $roomType->price_per_night,
+        'feature_ids' => [$otherFeature->id],
+        'status' => '1',
+    ])
+        ->assertRedirect(route('admin.room-types.show', $roomType))
+        ->assertSessionHas('success');
+
+    expect($roomType->fresh()->features->modelKeys())->toBe([$otherFeature->id]);
+
+    $this->from(route('admin.room-types.edit', $roomType))
+        ->put(route('admin.room-types.update', $roomType), [
+            'name' => $roomType->name,
+            'capacity' => $roomType->capacity,
+            'price_per_night' => $roomType->price_per_night,
+            'feature_ids' => [999999],
+            'status' => '1',
+        ])
+        ->assertRedirect(route('admin.room-types.edit', $roomType))
+        ->assertSessionHasErrors('feature_ids.0');
+
+    expect($roomType->fresh()->features->modelKeys())->toBe([$otherFeature->id]);
 });
 
 test('room type reports download a valid PDF', function () {
